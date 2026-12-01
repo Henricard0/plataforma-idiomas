@@ -23,33 +23,39 @@ type CourseRow = {
   billing: "one_time" | "monthly";
   teacher_id: string;
   teacher: { full_name: string } | null;
-  episodes: { id: string; release_at: string }[];
+  released: { count: number }[];
+  recent: { count: number }[];
 };
 
 export default async function CoursesPage() {
   const viewer = await requireViewer();
   const supabase = await createClient();
+  const now = await requestNow();
+  const nowIso = new Date(now).toISOString();
+  const weekAgoIso = new Date(now - WEEK).toISOString();
 
+  // O banco só devolve as contagens de episódios (lançados e da última semana), não a lista inteira.
   const [{ data: courseRows }, { data: enrollments }] = await Promise.all([
     supabase
       .from("courses")
       .select(
-        "id, slug, title, description, language, level, price_cents, currency, billing, teacher_id, teacher:profiles!teacher_id(full_name), episodes(id, release_at)",
+        "id, slug, title, description, language, level, price_cents, currency, billing, teacher_id, teacher:profiles!teacher_id(full_name), released:episodes(count), recent:episodes(count)",
       )
       .eq("published", true)
+      .lte("released.release_at", nowIso)
+      .gte("recent.release_at", weekAgoIso)
+      .lte("recent.release_at", nowIso)
       .order("created_at", { ascending: false }),
     supabase.from("enrollments").select("course_id, status").eq("user_id", viewer.id),
   ]);
 
   const statusByCourse = new Map((enrollments ?? []).map((e) => [e.course_id as string, e.status as string]));
-  const now = await requestNow();
   const courses = ((courseRows ?? []) as unknown as CourseRow[]).map((c) => {
-    const released = c.episodes.filter((e) => new Date(e.release_at).getTime() <= now);
     return {
       ...c,
       teacher: one(c.teacher),
-      episodeCount: released.length,
-      newThisWeek: released.filter((e) => now - new Date(e.release_at).getTime() < WEEK).length,
+      episodeCount: c.released[0]?.count ?? 0,
+      newThisWeek: c.recent[0]?.count ?? 0,
       hasAccess:
         c.teacher_id === viewer.id || c.price_cents === 0 || statusByCourse.get(c.id) === "active",
     };

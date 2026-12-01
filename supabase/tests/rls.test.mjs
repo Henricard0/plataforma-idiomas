@@ -26,7 +26,9 @@ alter default privileges in schema public grant all on sequences to anon, authen
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 `
 await db.exec(stubs)
-await db.exec(readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8'))
+for (const f of ['0001_init.sql', '0002_harden_functions.sql', '0003_materials_policy_performance.sql']) {
+  await db.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'))
+}
 console.log('migration applied OK')
 
 const T = '11111111-1111-1111-1111-111111111111'

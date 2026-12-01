@@ -14,23 +14,27 @@ export const metadata = { title: "Estúdio de cursos" };
 export default async function StudioPage() {
   const viewer = await requireTeacher();
   const supabase = await createClient();
+  const nowIso = new Date(await requestNow()).toISOString();
 
+  // Contagens feitas no banco (episódios lançados/agendados e alunos ativos), sem trazer as listas.
   const { data } = await supabase
     .from("courses")
-    .select("id, slug, title, language, price_cents, currency, billing, published, episodes(id, release_at), enrollments(status)")
+    .select(
+      "id, slug, title, language, price_cents, currency, billing, published, released:episodes(count), scheduled:episodes(count), active:enrollments(count)",
+    )
     .eq("teacher_id", viewer.id)
+    .lte("released.release_at", nowIso)
+    .gt("scheduled.release_at", nowIso)
+    .eq("active.status", "active")
     .order("created_at", { ascending: false });
 
-  const now = await requestNow();
-  const courses = (data ?? []).map((c) => {
-    const episodes = (c.episodes ?? []) as { release_at: string }[];
-    return {
-      ...c,
-      released: episodes.filter((e) => new Date(e.release_at).getTime() <= now).length,
-      scheduled: episodes.filter((e) => new Date(e.release_at).getTime() > now).length,
-      students: ((c.enrollments ?? []) as { status: string }[]).filter((e) => e.status === "active").length,
-    };
-  });
+  const countOf = (value: unknown) => (value as { count: number }[] | null)?.[0]?.count ?? 0;
+  const courses = (data ?? []).map((c) => ({
+    ...c,
+    released: countOf(c.released),
+    scheduled: countOf(c.scheduled),
+    students: countOf(c.active),
+  }));
 
   return (
     <>

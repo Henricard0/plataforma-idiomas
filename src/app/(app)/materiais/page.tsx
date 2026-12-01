@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
@@ -8,18 +9,29 @@ import { MaterialUploader } from "./material-uploader";
 
 export const metadata = { title: "Materiais" };
 
-export default async function MaterialsPage() {
+const PAGE_SIZE = 50;
+
+export default async function MaterialsPage({ searchParams }: PageProps<"/materiais">) {
+  const params = await searchParams;
+  const query = (typeof params.q === "string" ? params.q : "").trim().slice(0, 100);
+  const page = Math.max(1, Number.parseInt(typeof params.pagina === "string" ? params.pagina : "1", 10) || 1);
   const viewer = await requireViewer();
   const supabase = await createClient();
 
+  // Paginado: mesmo com milhares de materiais, cada página traz só 50.
+  let materialsQuery = supabase
+    .from("materials")
+    .select(
+      "id, title, description, file_name, size_bytes, created_at, teacher_id, teacher:profiles!teacher_id(full_name), class:classes(title)",
+      { count: "exact" },
+    )
+    .order("created_at", { ascending: false })
+    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  if (query) materialsQuery = materialsQuery.ilike("title", `%${query.replace(/[%_\\]/g, (c) => `\\${c}`)}%`);
+
   const since = new Date((await requestNow()) - 30 * 86_400_000).toISOString();
-  const [{ data }, { data: cls }] = await Promise.all([
-    supabase
-      .from("materials")
-      .select(
-        "id, title, description, file_name, size_bytes, created_at, teacher_id, teacher:profiles!teacher_id(full_name), class:classes(title)",
-      )
-      .order("created_at", { ascending: false }),
+  const [{ data, count }, { data: cls }] = await Promise.all([
+    materialsQuery,
     viewer.isTeacher
       ? supabase
           .from("classes")
@@ -38,6 +50,14 @@ export default async function MaterialsPage() {
   }));
 
   const classes: { id: string; title: string }[] = cls ?? [];
+  const totalPages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
+  const pageHref = (n: number) => {
+    const sp = new URLSearchParams();
+    if (query) sp.set("q", query);
+    if (n > 1) sp.set("pagina", String(n));
+    const qs = sp.toString();
+    return qs ? `/materiais?${qs}` : "/materiais";
+  };
 
   return (
     <>
@@ -50,15 +70,55 @@ export default async function MaterialsPage() {
         }
       />
       <div className={viewer.isTeacher ? "grid gap-8 lg:grid-cols-[1fr_340px]" : ""}>
-        <MaterialList
-          items={items}
-          viewerId={viewer.id}
-          emptyText={
-            viewer.isTeacher
-              ? "Publique o primeiro material pelo formulário ao lado."
-              : "Quando seu professor compartilhar um material, ele aparece aqui."
-          }
-        />
+        <div className="min-w-0">
+          <form action="/materiais" className="mb-4 flex gap-2" role="search">
+            <label htmlFor="busca-material" className="sr-only">
+              Buscar material
+            </label>
+            <input
+              id="busca-material"
+              name="q"
+              defaultValue={query}
+              placeholder="Buscar pelo título…"
+              className="input"
+            />
+            <button type="submit" className="btn btn-secondary">
+              Buscar
+            </button>
+          </form>
+          <MaterialList
+            items={items}
+            viewerId={viewer.id}
+            emptyText={
+              query
+                ? `Nenhum material com "${query}" no título.`
+                : viewer.isTeacher
+                  ? "Publique o primeiro material pelo formulário ao lado."
+                  : "Quando seu professor compartilhar um material, ele aparece aqui."
+            }
+          />
+          {totalPages > 1 ? (
+            <nav className="mt-4 flex items-center justify-between gap-3 text-sm" aria-label="Páginas">
+              {page > 1 ? (
+                <Link href={pageHref(page - 1)} className="btn btn-secondary btn-sm">
+                  ← Anteriores
+                </Link>
+              ) : (
+                <span />
+              )}
+              <span className="text-muted">
+                Página {page} de {totalPages}
+              </span>
+              {page < totalPages ? (
+                <Link href={pageHref(page + 1)} className="btn btn-secondary btn-sm">
+                  Próximos →
+                </Link>
+              ) : (
+                <span />
+              )}
+            </nav>
+          ) : null}
+        </div>
         {viewer.isTeacher ? (
           <aside>
             <div className="card p-5 lg:sticky lg:top-8">
