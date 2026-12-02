@@ -4,7 +4,7 @@ import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
 import { one } from "@/lib/queries";
-import { languageLabel } from "@/lib/config";
+import { categoryLabel } from "@/lib/config";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
 import { Badge, Notice, PageHeader } from "@/components/ui";
 import { SubmitButton } from "@/components/form-controls";
@@ -22,7 +22,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const { data: course } = await supabase
     .from("courses")
     .select(
-      "id, slug, title, description, language, level, price_cents, currency, billing, published, teacher_id, teacher:profiles!teacher_id(full_name)",
+      "id, slug, title, description, category, level, price_cents, currency, billing, published, teacher_id, teacher:profiles!teacher_id(full_name)",
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -88,7 +88,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
             title={course.title}
             eyebrow={
               <span className="flex flex-wrap gap-2">
-                <Badge tone="accent">{languageLabel(course.language)}</Badge>
+                <Badge tone="accent">{categoryLabel(course.category)}</Badge>
                 {course.level ? <Badge>{course.level}</Badge> : null}
               </span>
             }

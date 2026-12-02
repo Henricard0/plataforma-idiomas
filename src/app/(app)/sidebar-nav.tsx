@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentType } from "react";
-import { APP_NAME } from "@/lib/config";
+import { APP_NAME, type FeatureKey } from "@/lib/config";
 import { Avatar } from "@/components/ui";
 import {
   ChatIcon,
@@ -15,6 +15,7 @@ import {
   LogoutIcon,
   MenuIcon,
   PanelLeftIcon,
+  SettingsIcon,
   PlayIcon,
   RadioIcon,
   UsersIcon,
@@ -22,22 +23,24 @@ import {
 } from "@/components/icons";
 import { signOut } from "../(auth)/actions";
 
-type Item = { href: string; label: string; icon: ComponentType<{ size?: number }> };
+type Item = { href: string; label: string; icon: ComponentType<{ size?: number }>; feature?: FeatureKey };
 
 const mainItems: Item[] = [
   { href: "/painel", label: "Painel", icon: HomeIcon },
-  { href: "/aulas", label: "Aulas ao vivo", icon: VideoIcon },
-  { href: "/materiais", label: "Materiais", icon: FileIcon },
-  { href: "/cursos", label: "Cursos gravados", icon: PlayIcon },
-  { href: "/lives", label: "Lives", icon: RadioIcon },
-  { href: "/mensagens", label: "Mensagens", icon: ChatIcon },
-  { href: "/comunidades", label: "Comunidades", icon: GlobeIcon },
+  { href: "/aulas", label: "Aulas ao vivo", icon: VideoIcon, feature: "live_classes" },
+  { href: "/materiais", label: "Materiais", icon: FileIcon, feature: "materials" },
+  { href: "/cursos", label: "Cursos gravados", icon: PlayIcon, feature: "recorded_courses" },
+  { href: "/lives", label: "Lives", icon: RadioIcon, feature: "lives" },
+  { href: "/mensagens", label: "Mensagens", icon: ChatIcon, feature: "messages" },
+  { href: "/comunidades", label: "Comunidades", icon: GlobeIcon, feature: "communities" },
 ];
 
 const teacherItems: Item[] = [
   { href: "/alunos", label: "Meus alunos", icon: UsersIcon },
-  { href: "/estudio", label: "Estúdio de cursos", icon: LayersIcon },
+  { href: "/estudio", label: "Estúdio de cursos", icon: LayersIcon, feature: "recorded_courses" },
 ];
+
+const settingsItem: Item = { href: "/configuracoes", label: "Configurações", icon: SettingsIcon };
 
 /**
  * Menu lateral.
@@ -47,12 +50,18 @@ const teacherItems: Item[] = [
 export function SidebarNav({
   name,
   isTeacher,
+  features,
   initialCollapsed,
 }: {
   name: string;
   isTeacher: boolean;
+  /** Funcionalidades ativas: o menu mostra só os itens delas. */
+  features: FeatureKey[];
   initialCollapsed: boolean;
 }) {
+  const visible = (items: Item[]) => items.filter((i) => !i.feature || features.includes(i.feature));
+  const main = visible(mainItems);
+  const teacher = [...visible(teacherItems), settingsItem];
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -117,11 +126,11 @@ export function SidebarNav({
               </button>
             </div>
             <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Navegação principal">
-              <NavList items={mainItems} isActive={isActive} collapsed={false} onNavigate={() => setDrawerOpen(false)} />
+              <NavList items={isTeacher ? main : [...main, settingsItem]} isActive={isActive} collapsed={false} onNavigate={() => setDrawerOpen(false)} />
               {isTeacher ? (
                 <>
                   <SectionLabel collapsed={false} />
-                  <NavList items={teacherItems} isActive={isActive} collapsed={false} onNavigate={() => setDrawerOpen(false)} />
+                  <NavList items={teacher} isActive={isActive} collapsed={false} onNavigate={() => setDrawerOpen(false)} />
                 </>
               ) : null}
             </nav>
@@ -153,11 +162,11 @@ export function SidebarNav({
           </button>
         </div>
         <nav className="flex-1 overflow-x-hidden overflow-y-auto px-3 py-2" aria-label="Navegação principal">
-          <NavList items={mainItems} isActive={isActive} collapsed={collapsed} />
+          <NavList items={isTeacher ? main : [...main, settingsItem]} isActive={isActive} collapsed={collapsed} />
           {isTeacher ? (
             <>
               <SectionLabel collapsed={collapsed} />
-              <NavList items={teacherItems} isActive={isActive} collapsed={collapsed} />
+              <NavList items={teacher} isActive={isActive} collapsed={collapsed} />
             </>
           ) : null}
         </nav>

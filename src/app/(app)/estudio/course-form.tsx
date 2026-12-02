@@ -1,10 +1,11 @@
-import { LANGUAGES, LEVELS } from "@/lib/config";
+import { CategorySelect } from "@/components/category-select";
+import { LEVELS } from "@/lib/config";
 import { Field } from "@/components/ui";
 
 export type CourseFormValues = {
   title: string;
   description: string | null;
-  language: string;
+  category: string;
   level: string | null;
   price_cents: number;
   billing: "one_time" | "monthly";
@@ -36,14 +37,8 @@ export function CourseFields({ values }: { values?: CourseFormValues }) {
         />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Idioma" htmlFor="course-language">
-          <select id="course-language" name="language" defaultValue={values?.language ?? "en"} className="input">
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.label}
-              </option>
-            ))}
-          </select>
+        <Field label="Área" htmlFor="course-category">
+          <CategorySelect id="course-category" defaultValue={values?.category} />
         </Field>
         <Field label="Nível" htmlFor="course-level">
           <select id="course-level" name="level" defaultValue={values?.level ?? ""} className="input">

@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { FeatureOffNotice } from "@/components/feature-notice";
+import { CategorySelect } from "@/components/category-select";
 import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { LANGUAGES, languageLabel } from "@/lib/config";
+import { categoryLabel } from "@/lib/config";
 import { Badge, EmptyState, Field, PageHeader } from "@/components/ui";
 import { SubmitButton } from "@/components/form-controls";
 import { createCommunity, joinCommunity } from "./actions";
@@ -10,11 +12,12 @@ export const metadata = { title: "Comunidades" };
 
 export default async function CommunitiesPage() {
   const viewer = await requireViewer();
+  const canCreate = viewer.isTeacher && viewer.enabledFeatures.includes("communities");
   const supabase = await createClient();
 
   const { data } = await supabase
     .from("communities")
-    .select("id, slug, name, language, description, community_members(user_id)")
+    .select("id, slug, name, category, description, community_members(user_id)")
     .order("created_at", { ascending: true });
 
   const communities = (data ?? []).map((c) => {
@@ -26,21 +29,22 @@ export default async function CommunitiesPage() {
     <>
       <PageHeader
         title="Comunidades"
-        description="Grupos por idioma para praticar com outros alunos: publique dúvidas, compartilhe conquistas e converse no chat."
+        description="Grupos por área para aprender com outros alunos: publique dúvidas, compartilhe conquistas e converse no chat."
       />
-      <div className={viewer.isTeacher ? "grid gap-8 lg:grid-cols-[1fr_340px]" : ""}>
+      {viewer.isTeacher && !canCreate ? <FeatureOffNotice feature="communities" /> : null}
+      <div className={canCreate ? "grid gap-8 lg:grid-cols-[1fr_340px]" : ""}>
         <div>
           {communities.length === 0 ? (
             <EmptyState
               title="Nenhuma comunidade ainda"
-              description={viewer.isTeacher ? "Crie a primeira, por exemplo “Inglês” ou “Espanhol”." : "Em breve os professores abrem as comunidades."}
+              description={viewer.isTeacher ? "Crie a primeira, por exemplo “Inglês” ou “Programação”." : "Em breve os professores abrem as comunidades."}
             />
           ) : (
             <ul className="grid gap-4 sm:grid-cols-2">
               {communities.map((c) => (
                 <li key={c.id} className="card flex flex-col p-5">
                   <div className="mb-3 flex items-center justify-between gap-2">
-                    <Badge tone="accent">{languageLabel(c.language)}</Badge>
+                    <Badge tone="accent">{categoryLabel(c.category)}</Badge>
                     <span className="text-xs text-muted">
                       {c.memberCount} membro{c.memberCount === 1 ? "" : "s"}
                     </span>
@@ -70,7 +74,7 @@ export default async function CommunitiesPage() {
             </ul>
           )}
         </div>
-        {viewer.isTeacher ? (
+        {canCreate ? (
           <aside>
             <div className="card p-5 lg:sticky lg:top-8">
               <h2 className="mb-4 font-semibold">Nova comunidade</h2>
@@ -78,14 +82,8 @@ export default async function CommunitiesPage() {
                 <Field label="Nome" htmlFor="community-name">
                   <input id="community-name" name="name" required maxLength={80} className="input" placeholder="Ex.: Inglês · Conversação" />
                 </Field>
-                <Field label="Idioma" htmlFor="community-language">
-                  <select id="community-language" name="language" className="input" defaultValue="en">
-                    {LANGUAGES.map((l) => (
-                      <option key={l.code} value={l.code}>
-                        {l.label}
-                      </option>
-                    ))}
-                  </select>
+                <Field label="Área" htmlFor="community-category">
+                  <CategorySelect id="community-category" required />
                 </Field>
                 <Field label="Descrição" htmlFor="community-description">
                   <textarea

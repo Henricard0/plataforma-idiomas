@@ -3,6 +3,7 @@ import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
 import { one } from "@/lib/queries";
+import { FeatureOffNotice } from "@/components/feature-notice";
 import { PageHeader } from "@/components/ui";
 import { MaterialList, type MaterialItem } from "./material-list";
 import { MaterialUploader } from "./material-uploader";
@@ -16,6 +17,7 @@ export default async function MaterialsPage({ searchParams }: PageProps<"/materi
   const query = (typeof params.q === "string" ? params.q : "").trim().slice(0, 100);
   const page = Math.max(1, Number.parseInt(typeof params.pagina === "string" ? params.pagina : "1", 10) || 1);
   const viewer = await requireViewer();
+  const canCreate = viewer.isTeacher && viewer.enabledFeatures.includes("materials");
   const supabase = await createClient();
 
   // Paginado: mesmo com milhares de materiais, cada página traz só 50.
@@ -69,7 +71,8 @@ export default async function MaterialsPage({ searchParams }: PageProps<"/materi
             : "Apostilas, exercícios e áudios que seus professores compartilharam com você."
         }
       />
-      <div className={viewer.isTeacher ? "grid gap-8 lg:grid-cols-[1fr_340px]" : ""}>
+      {viewer.isTeacher && !canCreate ? <FeatureOffNotice feature="materials" /> : null}
+      <div className={canCreate ? "grid gap-8 lg:grid-cols-[1fr_340px]" : ""}>
         <div className="min-w-0">
           <form action="/materiais" className="mb-4 flex gap-2" role="search">
             <label htmlFor="busca-material" className="sr-only">
@@ -119,7 +122,7 @@ export default async function MaterialsPage({ searchParams }: PageProps<"/materi
             </nav>
           ) : null}
         </div>
-        {viewer.isTeacher ? (
+        {canCreate ? (
           <aside>
             <div className="card p-5 lg:sticky lg:top-8">
               <h2 className="mb-4 font-semibold">Novo material</h2>

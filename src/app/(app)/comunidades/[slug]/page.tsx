@@ -4,7 +4,7 @@ import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { loadChat } from "@/lib/chat";
 import { one } from "@/lib/queries";
-import { languageLabel } from "@/lib/config";
+import { categoryLabel, isLanguageCategory } from "@/lib/config";
 import { formatDateTime } from "@/lib/format";
 import { Avatar, Badge, EmptyState, PageHeader } from "@/components/ui";
 import { ConfirmSubmit, SubmitButton } from "@/components/form-controls";
@@ -28,7 +28,7 @@ export default async function CommunityPage({ params }: PageProps<"/comunidades/
 
   const { data: community } = await supabase
     .from("communities")
-    .select("id, slug, name, language, description, community_members(user_id, role)")
+    .select("id, slug, name, category, description, community_members(user_id, role)")
     .eq("slug", slug)
     .maybeSingle();
   if (!community) notFound();
@@ -65,7 +65,7 @@ export default async function CommunityPage({ params }: PageProps<"/comunidades/
         title={community.name}
         eyebrow={
           <span className="flex items-center gap-2">
-            <Badge tone="accent">{languageLabel(community.language)}</Badge>
+            <Badge tone="accent">{categoryLabel(community.category)}</Badge>
             <span>
               {members.length} membro{members.length === 1 ? "" : "s"}
             </span>
@@ -111,7 +111,11 @@ export default async function CommunityPage({ params }: PageProps<"/comunidades/
                 required
                 maxLength={5000}
                 className="input"
-                placeholder={`Escreva em ${languageLabel(community.language).toLowerCase()} ou tire uma dúvida…`}
+                placeholder={
+                  isLanguageCategory(community.category)
+                    ? `Escreva em ${categoryLabel(community.category).toLowerCase()} ou tire uma dúvida…`
+                    : "Compartilhe algo ou tire uma dúvida…"
+                }
               />
               <div className="mt-3 flex justify-end">
                 <SubmitButton pendingLabel="Publicando…">Publicar</SubmitButton>

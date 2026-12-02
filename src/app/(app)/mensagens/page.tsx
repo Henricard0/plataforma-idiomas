@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FeatureOffNotice } from "@/components/feature-notice";
 import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getRoster, getTeachersOf, one } from "@/lib/queries";
@@ -23,6 +24,7 @@ type MemberRow = {
 
 export default async function MessagesPage() {
   const viewer = await requireViewer();
+  const canCreate = viewer.isTeacher && viewer.enabledFeatures.includes("messages");
   const supabase = await createClient();
 
   const { data } = await supabase
@@ -61,6 +63,7 @@ export default async function MessagesPage() {
         title="Mensagens"
         description="Converse com seu professor, tire dúvidas entre as aulas e pratique em grupo."
       />
+      {viewer.isTeacher && !canCreate ? <FeatureOffNotice feature="messages" /> : null}
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <div>
           {conversations.length === 0 ? (
@@ -122,7 +125,7 @@ export default async function MessagesPage() {
             )}
           </div>
 
-          {viewer.isTeacher && contacts.length > 0 ? (
+          {canCreate && contacts.length > 0 ? (
             <div className="card p-5">
               <h2 className="mb-1 text-sm font-semibold">Novo grupo de conversação</h2>
               <p className="mb-4 text-sm text-muted">Para turmas praticarem juntas entre as aulas.</p>

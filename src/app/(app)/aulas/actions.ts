@@ -2,24 +2,24 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireTeacher } from "@/lib/auth";
+import { requireFeature, requireTeacher } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export async function createClass(formData: FormData) {
-  const viewer = await requireTeacher();
+  const viewer = await requireFeature("live_classes");
   const title = String(formData.get("title") ?? "").trim();
-  const language = String(formData.get("language") ?? "");
+  const category = String(formData.get("category") ?? "");
   const startsAt = String(formData.get("starts_at") ?? "");
   const duration = Number(formData.get("duration_min") ?? 60);
   const notes = String(formData.get("notes") ?? "").trim() || null;
   const studentIds = formData.getAll("student_ids").map(String).filter(Boolean);
 
-  if (!title || !language || !startsAt) throw new Error("Preencha título, idioma e data da aula.");
+  if (!title || !category || !startsAt) throw new Error("Preencha título, área e data da aula.");
 
   const supabase = await createClient();
   const { data: cls, error } = await supabase
     .from("classes")
-    .insert({ teacher_id: viewer.id, title, language, starts_at: startsAt, duration_min: duration, notes })
+    .insert({ teacher_id: viewer.id, title, category, starts_at: startsAt, duration_min: duration, notes })
     .select("id")
     .single();
   if (error || !cls) throw new Error("Não foi possível agendar a aula.");

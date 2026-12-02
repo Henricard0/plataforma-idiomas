@@ -8,7 +8,7 @@ export type NewMaterial = {
   title: string;
   description?: string;
   classId?: string | null;
-  language?: string | null;
+  category?: string | null;
   filePath: string;
   fileName: string;
   mimeType?: string;
@@ -17,6 +17,7 @@ export type NewMaterial = {
 
 export async function createMaterial(input: NewMaterial): Promise<{ error?: string }> {
   const viewer = await requireTeacher();
+  if (!viewer.enabledFeatures.includes("materials")) return { error: "Ative \"Materiais\" em Configurações para enviar arquivos." };
   if (!input.title.trim()) return { error: "Dê um título ao material." };
   if (!input.filePath.startsWith(`${viewer.id}/`)) return { error: "Arquivo inválido." };
 
@@ -26,7 +27,7 @@ export async function createMaterial(input: NewMaterial): Promise<{ error?: stri
     class_id: input.classId || null,
     title: input.title.trim(),
     description: input.description?.trim() || null,
-    language: input.language || null,
+    category: input.category || null,
     file_path: input.filePath,
     file_name: input.fileName,
     mime_type: input.mimeType || null,

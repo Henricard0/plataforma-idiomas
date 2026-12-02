@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireTeacher } from "@/lib/auth";
+import { requireFeature, requireTeacher } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parsePriceToCents, slugify } from "@/lib/format";
 
@@ -11,7 +11,7 @@ function courseFields(formData: FormData) {
   return {
     title: String(formData.get("title") ?? "").trim(),
     description: String(formData.get("description") ?? "").trim() || null,
-    language: String(formData.get("language") ?? "en"),
+    category: String(formData.get("category") ?? "en"),
     level: String(formData.get("level") ?? "") || null,
     price_cents: parsePriceToCents(String(formData.get("price") ?? "0")),
     billing,
@@ -19,7 +19,7 @@ function courseFields(formData: FormData) {
 }
 
 export async function createCourse(formData: FormData) {
-  const viewer = await requireTeacher();
+  const viewer = await requireFeature("recorded_courses");
   const fields = courseFields(formData);
   if (!fields.title) throw new Error("Dê um título ao curso.");
 
@@ -99,6 +99,7 @@ export type NewEpisode = {
 
 export async function createEpisode(input: NewEpisode): Promise<{ error?: string }> {
   const viewer = await requireTeacher();
+  if (!viewer.enabledFeatures.includes("recorded_courses")) return { error: "Ative \"Cursos gravados\" em Configurações." };
   if (!input.title.trim()) return { error: "Dê um título ao episódio." };
   if (!input.videoPath.startsWith(`${viewer.id}/${input.courseId}/`)) return { error: "Vídeo inválido." };
 

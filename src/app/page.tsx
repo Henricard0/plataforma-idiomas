@@ -31,7 +31,7 @@ const features = [
   {
     icon: GlobeIcon,
     title: "Comunidades",
-    text: "Um espaço por idioma para escrever, conversar e praticar com outros alunos.",
+    text: "Um espaço por área para publicar, conversar e aprender com outros alunos.",
   },
 ];
 
@@ -59,7 +59,7 @@ export default function Home() {
       <main>
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:pt-20">
           <div>
-            <p className="mb-4 text-sm font-medium text-accent">Inglês, espanhol e mais</p>
+            <p className="mb-4 text-sm font-medium text-accent">Idiomas, programação, música e mais</p>
             <h1 className="font-display text-4xl leading-[1.1] font-semibold tracking-tight sm:text-5xl">
               Aulas com professor de verdade. E estudo que continua entre uma aula e outra.
             </h1>

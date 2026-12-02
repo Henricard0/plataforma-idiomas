@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireTeacher } from "@/lib/auth";
+import { requireFeature, requireTeacher } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export async function createLive(formData: FormData) {
-  const viewer = await requireTeacher();
+  const viewer = await requireFeature("lives");
   const title = String(formData.get("title") ?? "").trim();
   const scheduledAt = String(formData.get("scheduled_at") ?? "");
   if (!title || !scheduledAt) throw new Error("Preencha título e data da live.");
@@ -18,7 +18,7 @@ export async function createLive(formData: FormData) {
       host_id: viewer.id,
       title,
       description: String(formData.get("description") ?? "").trim() || null,
-      language: String(formData.get("language") ?? "") || null,
+      category: String(formData.get("category") ?? "") || null,
       course_id: String(formData.get("course_id") ?? "") || null,
       scheduled_at: scheduledAt,
     })

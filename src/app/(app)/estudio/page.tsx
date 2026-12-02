@@ -2,8 +2,9 @@ import Link from "next/link";
 import { requireTeacher } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
-import { languageLabel } from "@/lib/config";
+import { categoryLabel } from "@/lib/config";
 import { formatPrice } from "@/lib/format";
+import { FeatureOffNotice } from "@/components/feature-notice";
 import { Badge, EmptyState, PageHeader } from "@/components/ui";
 import { SubmitButton } from "@/components/form-controls";
 import { CourseFields } from "./course-form";
@@ -13,6 +14,14 @@ export const metadata = { title: "Estúdio de cursos" };
 
 export default async function StudioPage() {
   const viewer = await requireTeacher();
+  if (!viewer.enabledFeatures.includes("recorded_courses")) {
+    return (
+      <>
+        <PageHeader title="Estúdio de cursos" description="Crie cursos gravados e venda por assinatura ou pagamento único." />
+        <FeatureOffNotice feature="recorded_courses" />
+      </>
+    );
+  }
   const supabase = await createClient();
   const nowIso = new Date(await requestNow()).toISOString();
 
@@ -20,7 +29,7 @@ export default async function StudioPage() {
   const { data } = await supabase
     .from("courses")
     .select(
-      "id, slug, title, language, price_cents, currency, billing, published, released:episodes(count), scheduled:episodes(count), active:enrollments(count)",
+      "id, slug, title, category, price_cents, currency, billing, published, released:episodes(count), scheduled:episodes(count), active:enrollments(count)",
     )
     .eq("teacher_id", viewer.id)
     .lte("released.release_at", nowIso)
@@ -57,7 +66,7 @@ export default async function StudioPage() {
                     <div className="min-w-0 flex-1">
                       <div className="mb-1 flex flex-wrap gap-2">
                         <Badge tone={c.published ? "accent" : "neutral"}>{c.published ? "Publicado" : "Rascunho"}</Badge>
-                        <Badge>{languageLabel(c.language)}</Badge>
+                        <Badge>{categoryLabel(c.category)}</Badge>
                       </div>
                       <p className="font-medium">{c.title}</p>
                       <p className="mt-0.5 text-sm text-muted">

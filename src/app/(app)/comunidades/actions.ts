@@ -2,14 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireTeacher, requireViewer } from "@/lib/auth";
+import { requireFeature, requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/format";
 
 export async function createCommunity(formData: FormData) {
-  const viewer = await requireTeacher();
+  const viewer = await requireFeature("communities");
   const name = String(formData.get("name") ?? "").trim();
-  const language = String(formData.get("language") ?? "en");
+  const category = String(formData.get("category") ?? "en");
   const description = String(formData.get("description") ?? "").trim() || null;
   if (!name) throw new Error("Dê um nome à comunidade.");
 
@@ -24,7 +24,7 @@ export async function createCommunity(formData: FormData) {
 
   const { error } = await supabase
     .from("communities")
-    .insert({ slug, name, language, description, created_by: viewer.id });
+    .insert({ slug, name, category, description, created_by: viewer.id });
   if (error) throw new Error("Não foi possível criar a comunidade.");
 
   revalidatePath("/comunidades");

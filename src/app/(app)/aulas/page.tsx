@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { FeatureOffNotice } from "@/components/feature-notice";
+import { CategorySelect } from "@/components/category-select";
 import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
 import { getRoster, one } from "@/lib/queries";
-import { LANGUAGES, languageLabel } from "@/lib/config";
+import { categoryLabel } from "@/lib/config";
 import { formatDateTime } from "@/lib/format";
 import { Badge, EmptyState, Field, PageHeader, Section } from "@/components/ui";
 import { DateTimeInput, SubmitButton } from "@/components/form-controls";
@@ -15,7 +17,7 @@ export const metadata = { title: "Aulas ao vivo" };
 type ClassRow = {
   id: string;
   title: string;
-  language: string;
+  category: string;
   starts_at: string;
   duration_min: number;
   teacher: { full_name: string } | null;
@@ -24,11 +26,12 @@ type ClassRow = {
 
 export default async function ClassesPage() {
   const viewer = await requireViewer();
+  const canCreate = viewer.isTeacher && viewer.enabledFeatures.includes("live_classes");
   const supabase = await createClient();
 
   const { data } = await supabase
     .from("classes")
-    .select("id, title, language, starts_at, duration_min, teacher:profiles!teacher_id(full_name), class_students(student_id)")
+    .select("id, title, category, starts_at, duration_min, teacher:profiles!teacher_id(full_name), class_students(student_id)")
     .order("starts_at", { ascending: true });
 
   const classes = (data ?? []).map((c) => ({ ...c, teacher: one(c.teacher) })) as ClassRow[];
@@ -49,8 +52,9 @@ export default async function ClassesPage() {
             : "Suas aulas com o professor. A sala abre 15 minutos antes do horário."
         }
       />
+      {viewer.isTeacher && !canCreate ? <FeatureOffNotice feature="live_classes" /> : null}
 
-      <div className={viewer.isTeacher ? "grid gap-8 lg:grid-cols-[1fr_360px]" : ""}>
+      <div className={canCreate ? "grid gap-8 lg:grid-cols-[1fr_360px]" : ""}>
         <div>
           <Section title="Próximas aulas">
             {upcoming.length === 0 ? (
@@ -87,7 +91,7 @@ export default async function ClassesPage() {
           ) : null}
         </div>
 
-        {viewer.isTeacher ? (
+        {canCreate ? (
           <aside>
             <div className="card p-5 lg:sticky lg:top-8">
               <h2 className="mb-4 flex items-center gap-2 font-semibold">
@@ -98,14 +102,8 @@ export default async function ClassesPage() {
                   <input id="title" name="title" required maxLength={140} className="input" placeholder="Ex.: Conversação B1" />
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Idioma" htmlFor="language">
-                    <select id="language" name="language" className="input" required defaultValue="en">
-                      {LANGUAGES.map((l) => (
-                        <option key={l.code} value={l.code}>
-                          {l.label}
-                        </option>
-                      ))}
-                    </select>
+                  <Field label="Área" htmlFor="category">
+                    <CategorySelect id="category" required />
                   </Field>
                   <Field label="Duração" htmlFor="duration_min">
                     <select id="duration_min" name="duration_min" className="input" defaultValue="60">
@@ -165,7 +163,7 @@ function ClassCard({ cls, now, isTeacher }: { cls: ClassRow; now: number; isTeac
     <li className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <div className="mb-1 flex flex-wrap items-center gap-2">
-          <Badge tone="accent">{languageLabel(cls.language)}</Badge>
+          <Badge tone="accent">{categoryLabel(cls.category)}</Badge>
           {happening ? <Badge tone="live">Acontecendo agora</Badge> : null}
         </div>
         <Link href={`/aulas/${cls.id}`} className="font-medium hover:underline">

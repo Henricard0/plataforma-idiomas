@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { requireTeacher, requireViewer } from "@/lib/auth";
+import { requireFeature, requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 /** Abre (ou reaproveita) a conversa direta com outra pessoa. */
@@ -16,7 +16,7 @@ export async function startDirectConversation(formData: FormData) {
 
 /** Grupo de conversação criado pelo professor com alunos dele. */
 export async function createGroupConversation(formData: FormData) {
-  await requireTeacher();
+  await requireFeature("messages");
   const title = String(formData.get("title") ?? "").trim();
   const members = formData.getAll("member_ids").map(String).filter(Boolean);
   if (!title) throw new Error("Dê um nome ao grupo.");

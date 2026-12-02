@@ -4,7 +4,7 @@ import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
 import { getRoster, one, type Person } from "@/lib/queries";
-import { languageLabel } from "@/lib/config";
+import { categoryLabel } from "@/lib/config";
 import { formatDateTime, formatTime } from "@/lib/format";
 import { Avatar, Badge, PageHeader, Section } from "@/components/ui";
 import { ConfirmSubmit, SubmitButton } from "@/components/form-controls";
@@ -23,7 +23,7 @@ export default async function ClassPage({ params }: PageProps<"/aulas/[id]">) {
   const { data: cls } = await supabase
     .from("classes")
     .select(
-      "id, title, language, starts_at, duration_min, notes, teacher_id, teacher:profiles!teacher_id(id, full_name), class_students(student:profiles!student_id(id, full_name))",
+      "id, title, category, starts_at, duration_min, notes, teacher_id, teacher:profiles!teacher_id(id, full_name), class_students(student:profiles!student_id(id, full_name))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -61,7 +61,7 @@ export default async function ClassPage({ params }: PageProps<"/aulas/[id]">) {
         title={cls.title}
         eyebrow={
           <span className="flex flex-wrap items-center gap-2">
-            <Badge tone="accent">{languageLabel(cls.language)}</Badge>
+            <Badge tone="accent">{categoryLabel(cls.category)}</Badge>
             {happening ? <Badge tone="live">Acontecendo agora</Badge> : null}
           </span>
         }

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { getViewer } from "@/lib/auth";
+import { getNavFeatures, getViewer } from "@/lib/auth";
 import { PageSkeleton } from "@/components/ui";
 import { SidebarNav } from "./sidebar-nav";
 
@@ -21,11 +21,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 }
 
 async function Sidebar() {
-  const [viewer, cookieStore] = await Promise.all([getViewer(), cookies()]);
+  const [viewer, features, cookieStore] = await Promise.all([getViewer(), getNavFeatures(), cookies()]);
   if (!viewer) redirect("/entrar");
   // Preferência "menu recolhido" fica num cookie para o servidor já desenhar do jeito certo (sem piscar).
   const collapsed = cookieStore.get("sidebar")?.value === "collapsed";
-  return <SidebarNav name={viewer.fullName} isTeacher={viewer.isTeacher} initialCollapsed={collapsed} />;
+  return <SidebarNav name={viewer.fullName} isTeacher={viewer.isTeacher} features={features} initialCollapsed={collapsed} />;
 }
 
 function SidebarFallback() {

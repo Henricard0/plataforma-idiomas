@@ -3,7 +3,7 @@ import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
 import { one } from "@/lib/queries";
-import { languageLabel } from "@/lib/config";
+import { categoryLabel } from "@/lib/config";
 import { formatPrice } from "@/lib/format";
 import { Badge, EmptyState, PageHeader } from "@/components/ui";
 
@@ -16,7 +16,7 @@ type CourseRow = {
   slug: string;
   title: string;
   description: string | null;
-  language: string;
+  category: string;
   level: string | null;
   price_cents: number;
   currency: string;
@@ -39,7 +39,7 @@ export default async function CoursesPage() {
     supabase
       .from("courses")
       .select(
-        "id, slug, title, description, language, level, price_cents, currency, billing, teacher_id, teacher:profiles!teacher_id(full_name), released:episodes(count), recent:episodes(count)",
+        "id, slug, title, description, category, level, price_cents, currency, billing, teacher_id, teacher:profiles!teacher_id(full_name), released:episodes(count), recent:episodes(count)",
       )
       .eq("published", true)
       .lte("released.release_at", nowIso)
@@ -126,7 +126,7 @@ function CourseGrid({
             className="card flex h-full flex-col p-5 transition-colors hover:border-accent/40"
           >
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <Badge tone="accent">{languageLabel(c.language)}</Badge>
+              <Badge tone="accent">{categoryLabel(c.category)}</Badge>
               {c.level ? <Badge>{c.level}</Badge> : null}
               {c.newThisWeek > 0 ? (
                 <Badge tone="warning">

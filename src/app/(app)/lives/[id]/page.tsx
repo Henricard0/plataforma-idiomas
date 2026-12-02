@@ -5,7 +5,7 @@ import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { loadChat } from "@/lib/chat";
 import { one } from "@/lib/queries";
-import { languageLabel } from "@/lib/config";
+import { categoryLabel } from "@/lib/config";
 import { formatDateTime } from "@/lib/format";
 import { Badge, PageHeader } from "@/components/ui";
 import { ConfirmSubmit, SubmitButton } from "@/components/form-controls";
@@ -23,7 +23,7 @@ export default async function LivePage({ params }: PageProps<"/lives/[id]">) {
   const { data: live } = await supabase
     .from("lives")
     .select(
-      "id, title, description, language, status, scheduled_at, host_id, course_id, host:profiles!host_id(full_name), course:courses(slug, title)",
+      "id, title, description, category, status, scheduled_at, host_id, course_id, host:profiles!host_id(full_name), course:courses(slug, title)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -52,7 +52,7 @@ export default async function LivePage({ params }: PageProps<"/lives/[id]">) {
             {live.status === "live" ? <Badge tone="live">Ao vivo</Badge> : null}
             {live.status === "scheduled" ? <Badge>Agendada</Badge> : null}
             {live.status === "ended" ? <Badge>Encerrada</Badge> : null}
-            {live.language ? <Badge tone="accent">{languageLabel(live.language)}</Badge> : null}
+            {live.category ? <Badge tone="accent">{categoryLabel(live.category)}</Badge> : null}
             {course ? <Badge tone="warning">Exclusiva: {course.title}</Badge> : null}
           </span>
         }

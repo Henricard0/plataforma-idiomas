@@ -25,7 +25,7 @@ export default async function StudioCoursePage({ params }: PageProps<"/estudio/[
 
   const { data: course } = await supabase
     .from("courses")
-    .select("id, slug, title, description, language, level, price_cents, currency, billing, published, teacher_id")
+    .select("id, slug, title, description, category, level, price_cents, currency, billing, published, teacher_id")
     .eq("id", id)
     .eq("teacher_id", viewer.id)
     .maybeSingle();

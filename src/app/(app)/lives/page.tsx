@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { FeatureOffNotice } from "@/components/feature-notice";
+import { CategorySelect } from "@/components/category-select";
 import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
 import { one } from "@/lib/queries";
-import { LANGUAGES, languageLabel } from "@/lib/config";
+import { categoryLabel } from "@/lib/config";
 import { formatDateTime } from "@/lib/format";
 import { Badge, EmptyState, Field, PageHeader, Section } from "@/components/ui";
 import { DateTimeInput, SubmitButton } from "@/components/form-controls";
@@ -16,7 +18,7 @@ type LiveRow = {
   id: string;
   title: string;
   description: string | null;
-  language: string | null;
+  category: string | null;
   status: "scheduled" | "live" | "ended";
   scheduled_at: string;
   course_id: string | null;
@@ -26,13 +28,14 @@ type LiveRow = {
 
 export default async function LivesPage() {
   const viewer = await requireViewer();
+  const canCreate = viewer.isTeacher && viewer.enabledFeatures.includes("lives");
   const supabase = await createClient();
 
   const since = new Date((await requestNow()) - 30 * 86_400_000).toISOString();
   const [{ data }, { data: myCourses }] = await Promise.all([
     supabase
       .from("lives")
-      .select("id, title, description, language, status, scheduled_at, course_id, host:profiles!host_id(full_name), course:courses(title)")
+      .select("id, title, description, category, status, scheduled_at, course_id, host:profiles!host_id(full_name), course:courses(title)")
       .gte("scheduled_at", since)
       .order("scheduled_at", { ascending: true }),
     viewer.isTeacher
@@ -51,8 +54,9 @@ export default async function LivesPage() {
         title="Lives"
         description="Transmissões ao vivo para todos os alunos: aulões, tira-dúvidas, pronúncia e convidados."
       />
+      {viewer.isTeacher && !canCreate ? <FeatureOffNotice feature="lives" /> : null}
 
-      <div className={viewer.isTeacher ? "grid gap-8 lg:grid-cols-[1fr_340px]" : ""}>
+      <div className={canCreate ? "grid gap-8 lg:grid-cols-[1fr_340px]" : ""}>
         <div>
           {onAir.length > 0 ? (
             <Section title="Ao vivo agora">
@@ -95,7 +99,7 @@ export default async function LivesPage() {
           ) : null}
         </div>
 
-        {viewer.isTeacher ? (
+        {canCreate ? (
           <aside>
             <div className="card p-5 lg:sticky lg:top-8">
               <h2 className="mb-4 font-semibold">Agendar live</h2>
@@ -109,14 +113,8 @@ export default async function LivesPage() {
                 <Field label="Data e hora" htmlFor="live-date">
                   <DateTimeInput id="live-date" name="scheduled_at" required />
                 </Field>
-                <Field label="Idioma" htmlFor="live-language">
-                  <select id="live-language" name="language" className="input" defaultValue="en">
-                    {LANGUAGES.map((l) => (
-                      <option key={l.code} value={l.code}>
-                        {l.label}
-                      </option>
-                    ))}
-                  </select>
+                <Field label="Área" htmlFor="live-category">
+                  <CategorySelect id="live-category" required />
                 </Field>
                 <Field label="Quem pode assistir" htmlFor="live-course">
                   <select id="live-course" name="course_id" className="input" defaultValue="">
@@ -147,7 +145,7 @@ function LiveCard({ live }: { live: LiveRow }) {
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex flex-wrap items-center gap-2">
             {live.status === "live" ? <Badge tone="live">Ao vivo</Badge> : null}
-            {live.language ? <Badge tone="accent">{languageLabel(live.language)}</Badge> : null}
+            {live.category ? <Badge tone="accent">{categoryLabel(live.category)}</Badge> : null}
             {live.course ? (
               <Badge tone="warning">
                 <LockIcon size={12} /> {live.course.title}

@@ -1,4 +1,4 @@
-# Plataforma de idiomas
+# Plataforma de cursos (nascida como plataforma de idiomas)
 
 Plataforma para os professores darem aulas ao vivo, compartilharem materiais e venderem
 **cursos gravados com episódios semanais**, além de lives, chat e comunidades por idioma.
@@ -28,7 +28,7 @@ Plataforma para os professores darem aulas ao vivo, compartilharem materiais e v
 ### 1. Supabase
 
 1. Crie um projeto em [supabase.com](https://supabase.com).
-2. No **SQL Editor**, rode os arquivos de `supabase/migrations/` em ordem (`0001_init.sql`, depois `0002_harden_functions.sql`), ou use `npx supabase db push` com a CLI.
+2. No **SQL Editor**, rode os arquivos de `supabase/migrations/` em ordem (`0001` → `0004`), ou use `npx supabase db push` com a CLI.
 3. Em **Authentication → URL Configuration**, coloque a URL do site e adicione `https://SEU-SITE/auth/confirm` nas Redirect URLs.
    Para testes, você pode desligar **Confirm email** (Authentication → Sign In / Providers → Email): o envio de e-mail embutido do Supabase só manda poucos e-mails por hora.
 4. Em **Storage → Settings**, ajuste o tamanho máximo de upload para os vídeos (o padrão é 50 MB).
@@ -66,6 +66,15 @@ where id in (select id from auth.users where email in ('professor1@email.com', '
 ```
 
 Ninguém consegue virar professor pelo site: o papel só muda por SQL ou pelo painel do Supabase.
+
+## Funcionalidades por professor
+
+Cada professor escolhe em **Configurações** o que vai usar: aulas ao vivo, materiais, cursos gravados,
+lives, mensagens e comunidades. O menu e as telas dele mostram só o que estiver ativado; professor novo
+começa sem nenhuma e vê um aviso no painel. Alunos veem as funcionalidades usadas por algum professor.
+
+Aulas, cursos, lives e comunidades têm uma **área** (idiomas e outras, como Programação e Música),
+configurável em `src/lib/config.ts`.
 
 ## Fluxo do dia a dia
 

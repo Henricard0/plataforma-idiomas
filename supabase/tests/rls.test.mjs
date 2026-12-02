@@ -26,7 +26,7 @@ alter default privileges in schema public grant all on sequences to anon, authen
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 `
 await db.exec(stubs)
-for (const f of ['0001_init.sql', '0002_harden_functions.sql', '0003_materials_policy_performance.sql']) {
+for (const f of ['0001_init.sql', '0002_harden_functions.sql', '0003_materials_policy_performance.sql', '0004_categories_and_teacher_features.sql']) {
   await db.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'))
 }
 console.log('migration applied OK')
@@ -64,13 +64,16 @@ async function expectOk(label, uid, sql) {
 
 await expectRows('profile names from metadata', T, `select full_name from profiles where full_name in ('Profa Ana','aluno1','Bia')`, 3)
 await expectError('student cannot promote self', S1, `update profiles set role='teacher' where id='${S1}'`)
+await expectOk('user can save own enabled_features', S1, `update profiles set enabled_features=array['materials'] where id='${S1}'`)
+await expectError('invalid feature rejected', S1, `update profiles set enabled_features=array['hack'] where id='${S1}'`)
+await expectRows('cannot edit another user features', S1, `update profiles set enabled_features=array['materials'] where id='${T}' returning id`, 0)
 await expectOk('student edits own name', S1, `update profiles set full_name='Caio' where id='${S1}'`)
 await expectError('student cannot add roster', S1, `insert into teacher_students values ('${S1}','${S2}')`)
 await expectRows('teacher finds by email', T, `select * from find_profile_by_email('ALUNO1@x.com ')`, 1)
 await expectRows('student cannot find by email', S1, `select * from find_profile_by_email('aluno2@x.com')`, 0)
 await expectOk('teacher adds S1 to roster', T, `insert into teacher_students (teacher_id, student_id) values ('${T}','${S1}')`)
 
-const cls = await expectOk('teacher creates class', T, `insert into classes (teacher_id,title,language,starts_at) values ('${T}','Inglês B1','en', now() + interval '1 day') returning id`)
+const cls = await expectOk('teacher creates class', T, `insert into classes (teacher_id,title,category,starts_at) values ('${T}','Inglês B1','en', now() + interval '1 day') returning id`)
 const classId = cls.rows[0].id
 await expectOk('teacher adds S1 to class', T, `insert into class_students values ('${classId}','${S1}')`)
 await expectError('teacher cannot add non-roster S2', T, `insert into class_students values ('${classId}','${S2}')`)
@@ -88,7 +91,7 @@ await expectError('student cannot upload material', S1, `insert into storage.obj
 await expectRows('S1 reads 2 linked objects', S1, `select * from storage.objects where bucket_id='materials'`, 2)
 await expectRows('S2 reads 0 objects', S2, `select * from storage.objects where bucket_id='materials'`, 0)
 
-const course = await expectOk('teacher creates course', T, `insert into courses (teacher_id,slug,title,language,price_cents,published) values ('${T}','ingles-semanal','Inglês semanal','en',4900,true) returning id`)
+const course = await expectOk('teacher creates course', T, `insert into courses (teacher_id,slug,title,category,price_cents,published) values ('${T}','ingles-semanal','Inglês semanal','en',4900,true) returning id`)
 const courseId = course.rows[0].id
 await expectOk('episodes', T, `insert into episodes (course_id,title,video_path,is_free_preview,release_at) values
   ('${courseId}','Ep 1','${T}/${courseId}/1.mp4',true, now() - interval '7 days'),
@@ -130,9 +133,9 @@ const grp = await expectOk('teacher creates group', T, `select create_group_conv
 await expectRows('group has teacher + S1 only (S2 not in roster)', T, `select * from conversation_members where conversation_id='${grp.rows[0].id}'`, 2)
 await expectError('student cannot create group', S1, `select create_group_conversation('x', array[]::uuid[])`)
 
-const com = await expectOk('teacher creates community', T, `insert into communities (slug,name,language,created_by) values ('ingles','Inglês','en','${T}') returning id`)
+const com = await expectOk('teacher creates community', T, `insert into communities (slug,name,category,created_by) values ('ingles','Inglês','en','${T}') returning id`)
 const comId = com.rows[0].id
-await expectError('student cannot create community', S1, `insert into communities (slug,name,language,created_by) values ('x','X','en','${S1}')`)
+await expectError('student cannot create community', S1, `insert into communities (slug,name,category,created_by) values ('x','X','en','${S1}')`)
 await expectError('non-member cannot post', S2, `insert into posts (community_id, body) values ('${comId}', 'hi')`)
 await expectRows('non-member cannot see community chat', S2, `select * from conversations where community_id='${comId}'`, 0)
 await expectError('cannot join as moderator', S2, `insert into community_members (community_id,user_id,role) values ('${comId}','${S2}','moderator')`)

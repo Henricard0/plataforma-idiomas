@@ -1,19 +1,64 @@
-// Ajuste aqui o nome da escola, idiomas oferecidos e fuso horário.
+// Ajuste aqui o nome da escola, as áreas oferecidas e o fuso horário.
 export const APP_NAME = "Língua Viva";
-export const APP_TAGLINE = "Aulas ao vivo, cursos gravados e uma comunidade para praticar.";
+export const APP_TAGLINE = "Aulas ao vivo, cursos gravados e uma comunidade para aprender junto.";
 export const APP_TIMEZONE = "America/Sao_Paulo";
 
-export const LANGUAGES = [
-  { code: "en", label: "Inglês" },
-  { code: "es", label: "Espanhol" },
-  { code: "fr", label: "Francês" },
-  { code: "it", label: "Italiano" },
-  { code: "de", label: "Alemão" },
-  { code: "pt", label: "Português" },
-] as const;
+/**
+ * Áreas dos cursos, aulas, lives e comunidades. Os idiomas continuam aqui (com os mesmos
+ * códigos de antes, então nada do que já foi cadastrado muda) ao lado de outras áreas.
+ */
+type Category = { code: string; label: string };
+
+export const CATEGORY_GROUPS: readonly { label: string; items: readonly Category[] }[] = [
+  {
+    label: "Idiomas",
+    items: [
+      { code: "en", label: "Inglês" },
+      { code: "es", label: "Espanhol" },
+      { code: "fr", label: "Francês" },
+      { code: "it", label: "Italiano" },
+      { code: "de", label: "Alemão" },
+      { code: "pt", label: "Português" },
+    ],
+  },
+  {
+    label: "Outras áreas",
+    items: [
+      { code: "programacao", label: "Programação" },
+      { code: "musica", label: "Música" },
+      { code: "matematica", label: "Matemática" },
+      { code: "ciencias", label: "Ciências" },
+      { code: "negocios", label: "Negócios e carreira" },
+      { code: "design", label: "Design e artes" },
+      { code: "saude", label: "Saúde e bem-estar" },
+      { code: "vestibular", label: "Vestibular e concursos" },
+      { code: "outros", label: "Outros" },
+    ],
+  },
+];
+
+export const CATEGORIES: Category[] = CATEGORY_GROUPS.flatMap((g) => g.items);
+export const DEFAULT_CATEGORY = "en";
+
+export function categoryLabel(code: string | null | undefined) {
+  return CATEGORIES.find((c) => c.code === code)?.label ?? code ?? "";
+}
+
+export function isLanguageCategory(code: string | null | undefined) {
+  return CATEGORY_GROUPS[0].items.some((c) => c.code === code);
+}
 
 export const LEVELS = ["Iniciante", "Básico", "Intermediário", "Avançado", "Conversação"] as const;
 
-export function languageLabel(code: string | null | undefined) {
-  return LANGUAGES.find((l) => l.code === code)?.label ?? code ?? "";
-}
+/** Funcionalidades que cada professor liga ou desliga em Configurações. */
+export const FEATURES = [
+  { key: "live_classes", label: "Aulas ao vivo", description: "Agendar aulas com seus alunos e dar aula por vídeo." },
+  { key: "materials", label: "Materiais", description: "Enviar apostilas, áudios e exercícios para os alunos." },
+  { key: "recorded_courses", label: "Cursos gravados", description: "Criar cursos com episódios e vender por assinatura ou pagamento único." },
+  { key: "lives", label: "Lives", description: "Transmitir aulões para muitos alunos, com chat." },
+  { key: "messages", label: "Mensagens", description: "Conversar com seus alunos e criar grupos." },
+  { key: "communities", label: "Comunidades", description: "Criar espaços por área para os alunos publicarem e conversarem." },
+] as const;
+
+export type FeatureKey = (typeof FEATURES)[number]["key"];
+export const ALL_FEATURES: FeatureKey[] = FEATURES.map((f) => f.key);
