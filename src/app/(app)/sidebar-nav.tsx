@@ -6,6 +6,7 @@ import { useEffect, useState, type ComponentType } from "react";
 import { APP_NAME, type FeatureKey } from "@/lib/config";
 import { Avatar } from "@/components/ui";
 import {
+  CalendarIcon,
   ChatIcon,
   CloseIcon,
   FileIcon,
@@ -26,7 +27,8 @@ import { signOut } from "../(auth)/actions";
 type Item = { href: string; label: string; icon: ComponentType<{ size?: number }>; feature?: FeatureKey };
 
 const mainItems: Item[] = [
-  { href: "/painel", label: "Painel", icon: HomeIcon },
+  { href: "/inicio", label: "Início", icon: HomeIcon },
+  { href: "/painel", label: "Painel", icon: CalendarIcon },
   { href: "/aulas", label: "Aulas ao vivo", icon: VideoIcon, feature: "live_classes" },
   { href: "/materiais", label: "Materiais", icon: FileIcon, feature: "materials" },
   { href: "/cursos", label: "Cursos gravados", icon: PlayIcon, feature: "recorded_courses" },
@@ -99,7 +101,7 @@ export function SidebarNav({
         >
           <MenuIcon size={20} />
         </button>
-        <Link href="/painel" className="flex-1 font-display text-lg font-semibold">
+        <Link href="/inicio" className="flex-1 font-display text-lg font-semibold">
           {APP_NAME}
         </Link>
         <Avatar name={name} size={32} />
@@ -147,7 +149,7 @@ export function SidebarNav({
       >
         <div className={`flex h-16 items-center ${collapsed ? "justify-center" : "justify-between px-5"}`}>
           {collapsed ? null : (
-            <Link href="/painel" className="truncate font-display text-xl font-semibold">
+            <Link href="/inicio" className="truncate font-display text-xl font-semibold">
               {APP_NAME}
             </Link>
           )}

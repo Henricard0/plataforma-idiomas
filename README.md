@@ -1,4 +1,4 @@
-# Plataforma de cursos (nascida como plataforma de idiomas)
+# Mosaico: plataforma de cursos
 
 Plataforma para os professores darem aulas ao vivo, compartilharem materiais e venderem
 **cursos gravados com episódios semanais**, além de lives, chat e comunidades por idioma.

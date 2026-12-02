@@ -26,7 +26,7 @@ export function LoginForm() {
           {state.error}
         </p>
       ) : null}
-      <input type="hidden" name="next" value={params.get("next") ?? "/painel"} />
+      <input type="hidden" name="next" value={params.get("next") ?? "/inicio"} />
       <div>
         <label className="label" htmlFor="email">
           E-mail

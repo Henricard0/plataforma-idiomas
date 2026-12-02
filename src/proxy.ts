@@ -43,9 +43,10 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user && AUTH_PAGES.includes(pathname)) {
+  // Quem já está logado vai direto para o Início da plataforma.
+  if (user && (AUTH_PAGES.includes(pathname) || pathname === "/")) {
     const url = request.nextUrl.clone();
-    url.pathname = "/painel";
+    url.pathname = "/inicio";
     url.search = "";
     return NextResponse.redirect(url);
   }

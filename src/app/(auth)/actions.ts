@@ -39,7 +39,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     password,
     options: {
       data: { full_name: fullName },
-      emailRedirectTo: `${origin}/auth/confirm?next=/painel`,
+      emailRedirectTo: `${origin}/auth/confirm?next=/inicio`,
     },
   });
 
@@ -49,7 +49,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   }
 
   // Com confirmação de e-mail desligada, o Supabase já devolve a sessão.
-  if (data.session) redirect("/painel");
+  if (data.session) redirect("/inicio");
 
   return { message: `Enviamos um link de confirmação para ${email}. Abra o e-mail para ativar sua conta.` };
 }
