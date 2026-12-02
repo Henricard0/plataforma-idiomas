@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireFeature, requireTeacher } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -56,6 +56,7 @@ export async function updateCourse(formData: FormData) {
     .eq("id", id);
   if (error) throw new Error("Não foi possível salvar o curso.");
 
+  updateTag("catalog");
   revalidatePath(`/estudio/${id}`);
   revalidatePath("/cursos");
 }
@@ -82,6 +83,7 @@ export async function deleteCourse(formData: FormData) {
     await supabase.storage.from("course-videos").remove(files.map((f) => `${viewer.id}/${id}/${f.name}`));
   }
 
+  updateTag("catalog");
   revalidatePath("/estudio");
   revalidatePath("/cursos");
   redirect("/estudio");
@@ -115,6 +117,7 @@ export async function createEpisode(input: NewEpisode): Promise<{ error?: string
   });
   if (error) return { error: "Não foi possível salvar o episódio." };
 
+  updateTag("catalog");
   revalidatePath(`/estudio/${input.courseId}`);
   revalidatePath("/cursos");
   return {};
@@ -204,6 +207,7 @@ export async function setCourseCover(courseId: string, coverPath: string | null)
     await supabase.storage.from("public-assets").remove([course.cover_path]);
   }
 
+  updateTag("catalog");
   revalidatePath(`/estudio/${courseId}`);
   revalidatePath("/cursos");
   return {};

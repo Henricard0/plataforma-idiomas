@@ -1,5 +1,9 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { APP_NAME } from "@/lib/config";
+import { APP_NAME, categoryLabel, courseCoverUrl } from "@/lib/config";
+import { getPublicCatalog } from "@/lib/catalog";
+import { formatPrice } from "@/lib/format";
+import { CourseShowcase, type ShowcaseCourse } from "./course-showcase";
 import { ChatIcon, FileIcon, GlobeIcon, PlayIcon, RadioIcon, VideoIcon } from "@/components/icons";
 
 const features = [
@@ -64,7 +68,7 @@ export default function Home() {
 
       <main>
         {/* Destaque com imagem de fundo */}
-        <section className="relative flex min-h-[88vh] items-center justify-center overflow-hidden px-4 pt-20 text-center">
+        <section className="relative flex min-h-[72vh] items-center justify-center overflow-hidden px-4 pt-20 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element -- imagem decorativa estática */}
           <img
             src="/img/caderno.jpg"
@@ -86,9 +90,9 @@ export default function Home() {
               num lugar só.
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
-              <Link href="/cadastro" className="btn btn-primary h-12 px-7 text-[15px] tracking-wide uppercase">
-                Acessar os cursos
-              </Link>
+              <a href="#cursos" className="btn btn-primary h-12 px-7 text-[15px] tracking-wide uppercase">
+                Ver os cursos
+              </a>
               <Link href="/entrar" className="btn h-12 border border-white/25 px-7 text-[15px] text-white hover:bg-white/10">
                 Já sou aluno
               </Link>
@@ -96,21 +100,20 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Faixa de áreas, de ponta a ponta */}
-        <section aria-label="Áreas" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-          {areas.map((a) => (
-            <Link key={a.label} href="/cadastro" className="group relative aspect-[4/3] overflow-hidden bg-black">
-              {/* eslint-disable-next-line @next/next/no-img-element -- imagem decorativa estática */}
-              <img
-                src={a.image}
-                alt=""
-                loading="lazy"
-                className="h-full w-full object-cover opacity-75 transition duration-500 group-hover:scale-110 group-hover:opacity-100"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-              <span className="absolute inset-x-3 bottom-3 text-sm font-semibold text-white">{a.label}</span>
+        {/* Vitrine de cursos */}
+        <section id="cursos" className="mx-auto max-w-7xl scroll-mt-6 px-4 pt-6 pb-20 sm:px-8">
+          <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="mb-3 text-sm font-semibold tracking-wide text-accent-fg uppercase">Cursos</p>
+              <h2 className="font-display text-3xl font-semibold sm:text-4xl">Escolha o que você quer aprender</h2>
+            </div>
+            <Link href="/cadastro" className="text-sm font-medium text-accent-fg hover:underline">
+              Criar conta para assistir →
             </Link>
-          ))}
+          </div>
+          <Suspense fallback={<div className="h-72 animate-pulse rounded-xl bg-white/5" />}>
+            <Showcase />
+          </Suspense>
         </section>
 
         {/* Funcionalidades */}
@@ -157,6 +160,47 @@ export default function Home() {
           <span>Fotos: StockSnap (CC0)</span>
         </div>
       </footer>
+    </div>
+  );
+}
+
+async function Showcase() {
+  const catalog = await getPublicCatalog();
+  if (catalog.length === 0) return <AreaStrip />;
+
+  const courses: ShowcaseCourse[] = catalog.map((c) => ({
+    slug: c.slug,
+    title: c.title,
+    description: c.description,
+    category: c.category,
+    categoryLabel: categoryLabel(c.category),
+    level: c.level,
+    priceLabel:
+      c.price_cents === 0
+        ? "Grátis"
+        : `${formatPrice(c.price_cents, c.currency)}${c.billing === "monthly" ? "/mês" : ""}`,
+    coverUrl: courseCoverUrl(c.cover_path, c.category),
+    teacherName: c.teacher_name,
+    episodeCount: c.episode_count,
+  }));
+  return <CourseShowcase courses={courses} />;
+}
+
+/** Enquanto não há cursos publicados, mostra as áreas com fotos. */
+function AreaStrip() {
+  return (
+    <div>
+      <p className="mb-6 text-muted">Os primeiros cursos estão chegando. Veja as áreas que a plataforma atende:</p>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {areas.map((a) => (
+          <li key={a.label} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-black">
+            {/* eslint-disable-next-line @next/next/no-img-element -- imagem decorativa estática */}
+            <img src={a.image} alt="" loading="lazy" className="h-full w-full object-cover opacity-75" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+            <span className="absolute inset-x-3 bottom-3 text-sm font-semibold text-white">{a.label}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
