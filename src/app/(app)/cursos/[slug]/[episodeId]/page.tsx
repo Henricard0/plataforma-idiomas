@@ -113,7 +113,7 @@ export default async function EpisodePage({ params }: PageProps<"/cursos/[slug]/
               const inner = (
                 <>
                   <span className="w-5 shrink-0 text-xs text-muted">
-                    {watched.has(e.id) ? <CheckIcon size={14} className="text-accent" /> : i + 1}
+                    {watched.has(e.id) ? <CheckIcon size={14} className="text-accent-fg" /> : i + 1}
                   </span>
                   <span className="flex-1 truncate">{e.title}</span>
                   {!canWatch ? <LockIcon size={14} className="text-muted" /> : null}
@@ -126,7 +126,7 @@ export default async function EpisodePage({ params }: PageProps<"/cursos/[slug]/
                       href={`/cursos/${course.slug}/${e.id}`}
                       aria-current={current ? "page" : undefined}
                       className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${
-                        current ? "bg-accent-soft font-medium text-accent" : "hover:bg-black/5"
+                        current ? "bg-accent-soft font-medium text-accent-fg" : "hover:bg-white/5"
                       }`}
                     >
                       {inner}

@@ -12,6 +12,8 @@ import { CourseFields, type CourseFormValues } from "../course-form";
 import { deleteCourse, deleteEpisode, revokeAccess, updateCourse } from "../actions";
 import { EpisodeUploader } from "./episode-uploader";
 import { GrantAccessForm } from "./grant-access-form";
+import { CoverUploader } from "./cover-uploader";
+import { courseCoverUrl } from "@/lib/config";
 
 export const metadata = { title: "Editar curso" };
 
@@ -25,7 +27,7 @@ export default async function StudioCoursePage({ params }: PageProps<"/estudio/[
 
   const { data: course } = await supabase
     .from("courses")
-    .select("id, slug, title, description, category, level, price_cents, currency, billing, published, teacher_id")
+    .select("id, slug, title, description, category, level, price_cents, currency, billing, published, teacher_id, cover_path")
     .eq("id", id)
     .eq("teacher_id", viewer.id)
     .maybeSingle();
@@ -100,7 +102,7 @@ export default async function StudioCoursePage({ params }: PageProps<"/estudio/[
               <input type="hidden" name="course_id" value={course.id} />
               <CourseFields values={course as CourseFormValues} />
               <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="published" defaultChecked={course.published} className="accent-accent" />
+                <input type="checkbox" name="published" defaultChecked={course.published} className="accent-accent-fg" />
                 Publicado (aparece no catálogo para os alunos)
               </label>
               <div className="flex justify-end">
@@ -145,6 +147,15 @@ export default async function StudioCoursePage({ params }: PageProps<"/estudio/[
         </div>
 
         <aside className="space-y-6">
+          <div className="card p-5">
+            <h2 className="mb-3 font-semibold">Capa do curso</h2>
+            <CoverUploader
+              viewerId={viewer.id}
+              courseId={course.id}
+              coverUrl={courseCoverUrl(course.cover_path, course.category)}
+              hasCustomCover={Boolean(course.cover_path)}
+            />
+          </div>
           <div className="card p-5">
             <h2 className="mb-1 font-semibold">Novo episódio</h2>
             <p className="mb-4 text-sm text-muted">Grave, envie e agende para o dia da semana em que sai episódio novo.</p>

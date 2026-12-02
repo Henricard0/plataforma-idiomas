@@ -19,7 +19,7 @@ export function GrantAccessForm({ courseId }: { courseId: string }) {
           {state.error}
         </p>
       ) : null}
-      {state.message ? <p className="text-sm text-accent">{state.message}</p> : null}
+      {state.message ? <p className="text-sm text-accent-fg">{state.message}</p> : null}
       <button type="submit" className="btn btn-secondary w-full" disabled={pending}>
         {pending ? "Liberando…" : "Liberar acesso"}
       </button>

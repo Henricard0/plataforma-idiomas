@@ -115,7 +115,7 @@ export function MaterialUploader({
           {error}
         </p>
       ) : null}
-      {status === "done" ? <p className="text-sm text-accent">Material publicado.</p> : null}
+      {status === "done" ? <p className="text-sm text-accent-fg">Material publicado.</p> : null}
       <button type="submit" className="btn btn-primary w-full" disabled={status === "uploading"}>
         {status === "uploading" ? "Enviando…" : "Publicar material"}
       </button>

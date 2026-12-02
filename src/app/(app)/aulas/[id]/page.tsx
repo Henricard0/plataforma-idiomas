@@ -137,7 +137,7 @@ export default async function ClassPage({ params }: PageProps<"/aulas/[id]">) {
 
             {isOwner && roster.length > 0 ? (
               <details className="mt-4 border-t border-line pt-3">
-                <summary className="cursor-pointer text-sm font-medium text-accent">Editar alunos da aula</summary>
+                <summary className="cursor-pointer text-sm font-medium text-accent-fg">Editar alunos da aula</summary>
                 <form action={updateClassStudents} className="mt-3 space-y-3">
                   <input type="hidden" name="class_id" value={cls.id} />
                   <div className="max-h-48 space-y-1.5 overflow-y-auto">
@@ -148,7 +148,7 @@ export default async function ClassPage({ params }: PageProps<"/aulas/[id]">) {
                           name="student_ids"
                           value={s.id}
                           defaultChecked={studentIds.has(s.id)}
-                          className="accent-accent"
+                          className="accent-accent-fg"
                         />
                         {s.full_name}
                       </label>

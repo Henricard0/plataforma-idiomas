@@ -6,27 +6,27 @@ const features = [
   {
     icon: VideoIcon,
     title: "Aulas ao vivo",
-    text: "Videochamada direto na plataforma, com compartilhamento de tela. Sem link de outro app.",
-  },
-  {
-    icon: FileIcon,
-    title: "Materiais da aula",
-    text: "Apostilas, áudios e exercícios organizados por turma, sempre à mão.",
+    text: "Videochamada direto na plataforma, com tela cheia e compartilhamento de tela.",
   },
   {
     icon: PlayIcon,
     title: "Cursos gravados",
-    text: "Episódios novos toda semana para estudar além das aulas, no seu ritmo.",
+    text: "Episódios novos toda semana para estudar no seu ritmo, quando e onde quiser.",
   },
   {
     icon: RadioIcon,
     title: "Lives",
-    text: "Aulões abertos, tira-dúvidas e pronúncia ao vivo, com chat para perguntar.",
+    text: "Aulões abertos e tira-dúvidas ao vivo, com chat para perguntar na hora.",
+  },
+  {
+    icon: FileIcon,
+    title: "Materiais",
+    text: "Apostilas, áudios e exercícios organizados por turma, sempre à mão.",
   },
   {
     icon: ChatIcon,
     title: "Chat com o professor",
-    text: "Tire dúvidas entre uma aula e outra e pratique em grupos de conversação.",
+    text: "Tire dúvidas entre uma aula e outra e participe de grupos de estudo.",
   },
   {
     icon: GlobeIcon,
@@ -35,104 +35,116 @@ const features = [
   },
 ];
 
-const sampleEpisodes = [
-  { n: 12, title: "Phrasal verbs do dia a dia", when: "Nova esta semana" },
-  { n: 11, title: "Como pedir comida no restaurante", when: "Semana passada" },
-  { n: 10, title: "Small talk sem travar", when: "Há 2 semanas" },
+const areas = [
+  { label: "Idiomas", image: "/img/livros.jpg" },
+  { label: "Programação", image: "/img/programacao.jpg" },
+  { label: "Música", image: "/img/musica.jpg" },
+  { label: "Design e artes", image: "/img/desenho.jpg" },
+  { label: "Vestibular e concursos", image: "/img/quadro.jpg" },
+  { label: "Fotografia", image: "/img/fotografia.jpg" },
 ];
 
 export default function Home() {
   return (
-    <div className="min-h-screen">
-      <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-8">
-        <span className="font-display text-xl font-semibold">{APP_NAME}</span>
-        <nav className="flex items-center gap-2">
-          <Link href="/entrar" className="btn btn-ghost">
-            Entrar
-          </Link>
-          <Link href="/cadastro" className="btn btn-primary">
-            Criar conta
-          </Link>
-        </nav>
+    <div className="min-h-screen bg-paper">
+      {/* Topo sobre a imagem */}
+      <header className="absolute inset-x-0 top-0 z-20">
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-8">
+          <span className="font-display text-xl font-semibold text-white sm:text-2xl">{APP_NAME}</span>
+          <nav className="flex items-center gap-1 sm:gap-2">
+            <Link href="/entrar" className="btn btn-ghost text-white hover:bg-white/10">
+              Entrar
+            </Link>
+            <Link href="/cadastro" className="btn btn-primary">
+              Criar conta
+            </Link>
+          </nav>
+        </div>
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:pt-20">
-          <div>
-            <p className="mb-4 text-sm font-medium text-accent">Idiomas, programação, música e mais</p>
-            <h1 className="font-display text-4xl leading-[1.1] font-semibold tracking-tight sm:text-5xl">
-              Aulas com professor de verdade. E estudo que continua entre uma aula e outra.
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-muted">
-              Suas aulas ao vivo, os materiais, cursos gravados com episódios semanais, lives e uma comunidade para
-              praticar. Tudo num lugar só.
+        {/* Destaque com imagem de fundo */}
+        <section className="relative flex min-h-[88vh] items-center justify-center overflow-hidden px-4 pt-20 text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element -- imagem decorativa estática */}
+          <img
+            src="/img/caderno.jpg"
+            alt=""
+            className="absolute inset-0 h-full w-full scale-105 object-cover blur-[1px]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-paper" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.55)_75%)]" />
+
+          <div className="relative z-10 max-w-3xl">
+            <p className="mb-5 text-sm font-medium tracking-[0.2em] text-white/70 uppercase">
+              Idiomas, programação, música e mais
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/cadastro" className="btn btn-primary h-11 px-5">
-                Começar agora
+            <h1 className="font-display text-4xl leading-[1.08] font-semibold tracking-tight text-white sm:text-6xl">
+              Aprender com professores de verdade, ao alcance de todos
+            </h1>
+            <p className="mx-auto mt-6 max-w-xl text-lg text-white/75">
+              Aulas ao vivo, cursos gravados com episódios toda semana, lives e uma comunidade para aprender junto. Tudo
+              num lugar só.
+            </p>
+            <div className="mt-10 flex flex-wrap justify-center gap-3">
+              <Link href="/cadastro" className="btn btn-primary h-12 px-7 text-[15px] tracking-wide uppercase">
+                Acessar os cursos
               </Link>
-              <Link href="/entrar" className="btn btn-secondary h-11 px-5">
+              <Link href="/entrar" className="btn h-12 border border-white/25 px-7 text-[15px] text-white hover:bg-white/10">
                 Já sou aluno
               </Link>
             </div>
           </div>
-
-          <div className="card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.12)]">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs text-muted">Curso gravado</p>
-                <p className="font-display text-lg font-semibold">Inglês para o dia a dia</p>
-              </div>
-              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800">
-                Episódio novo toda segunda
-              </span>
-            </div>
-            <ol className="divide-y divide-line rounded-lg border border-line">
-              {sampleEpisodes.map((e) => (
-                <li key={e.n} className="flex items-center gap-3 px-3 py-3">
-                  <span className="flex size-8 items-center justify-center rounded-full bg-paper text-xs font-semibold text-muted">
-                    {e.n}
-                  </span>
-                  <span className="flex-1 text-sm font-medium">{e.title}</span>
-                  <span className="text-xs text-muted">{e.when}</span>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-4 flex items-center justify-between rounded-lg bg-accent-soft px-4 py-3">
-              <span className="text-sm text-accent">
-                <span className="font-semibold">Ao vivo hoje, 19h:</span> conversação B1
-              </span>
-              <VideoIcon size={18} className="text-accent" />
-            </div>
-          </div>
         </section>
 
-        <section className="border-t border-line bg-surface">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-8">
-            <h2 className="font-display text-2xl font-semibold sm:text-3xl">Tudo o que você precisa para aprender</h2>
-            <ul className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-              {features.map(({ icon: Icon, title, text }) => (
-                <li key={title}>
-                  <span className="mb-3 flex size-10 items-center justify-center rounded-lg bg-accent-soft text-accent">
-                    <Icon size={20} />
-                  </span>
-                  <h3 className="font-semibold">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
+        {/* Faixa de áreas, de ponta a ponta */}
+        <section aria-label="Áreas" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+          {areas.map((a) => (
+            <Link key={a.label} href="/cadastro" className="group relative aspect-[4/3] overflow-hidden bg-black">
+              {/* eslint-disable-next-line @next/next/no-img-element -- imagem decorativa estática */}
+              <img
+                src={a.image}
+                alt=""
+                loading="lazy"
+                className="h-full w-full object-cover opacity-75 transition duration-500 group-hover:scale-110 group-hover:opacity-100"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+              <span className="absolute inset-x-3 bottom-3 text-sm font-semibold text-white">{a.label}</span>
+            </Link>
+          ))}
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-8">
-          <div className="card flex flex-col items-start gap-5 p-8 sm:flex-row sm:items-center sm:justify-between">
+        {/* Funcionalidades */}
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-8">
+          <div className="max-w-2xl">
+            <p className="mb-3 text-sm font-semibold tracking-wide text-accent-fg uppercase">A plataforma</p>
+            <h2 className="font-display text-3xl font-semibold sm:text-4xl">Tudo o que você precisa para aprender</h2>
+          </div>
+          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="card p-6">
+                <span className="mb-4 flex size-11 items-center justify-center rounded-lg bg-accent-soft text-accent-fg">
+                  <Icon size={20} />
+                </span>
+                <h3 className="font-semibold">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Chamada final */}
+        <section className="relative overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element -- imagem decorativa estática */}
+          <img src="/img/leitura.jpg" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-black/70" />
+          <div className="relative mx-auto flex max-w-7xl flex-col items-start gap-6 px-4 py-20 sm:flex-row sm:items-center sm:justify-between sm:px-8">
             <div>
-              <h2 className="font-display text-2xl font-semibold">Já faz aula com a gente?</h2>
-              <p className="mt-1.5 max-w-lg text-muted">
+              <h2 className="font-display text-3xl font-semibold text-white">Já estuda com a gente?</h2>
+              <p className="mt-2 max-w-lg text-white/75">
                 Crie sua conta com o mesmo e-mail que você passou para o seu professor. Ele adiciona você às turmas.
               </p>
             </div>
-            <Link href="/cadastro" className="btn btn-primary h-11 px-5">
+            <Link href="/cadastro" className="btn btn-primary h-12 px-7 text-[15px] tracking-wide uppercase">
               Criar minha conta
             </Link>
           </div>
@@ -140,7 +152,10 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted sm:px-8">{APP_NAME}</div>
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-8 text-sm text-muted sm:flex-row sm:justify-between sm:px-8">
+          <span>{APP_NAME}</span>
+          <span>Fotos: StockSnap (CC0)</span>
+        </div>
       </footer>
     </div>
   );

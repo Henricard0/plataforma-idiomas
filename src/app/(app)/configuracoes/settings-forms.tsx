@@ -19,7 +19,7 @@ export function FeaturesForm({ enabled }: { enabled: FeatureKey[] }) {
                   name="features"
                   value={f.key}
                   defaultChecked={enabled.includes(f.key)}
-                  className="mt-1 size-4 accent-accent"
+                  className="mt-1 size-4 accent-accent-fg"
                 />
                 <span>
                   <span className="block text-sm font-medium">{f.label}</span>
@@ -35,7 +35,7 @@ export function FeaturesForm({ enabled }: { enabled: FeatureKey[] }) {
           {state.error}
         </p>
       ) : null}
-      {state.message ? <p className="text-sm text-accent">{state.message}</p> : null}
+      {state.message ? <p className="text-sm text-accent-fg">{state.message}</p> : null}
       <button type="submit" className="btn btn-primary" disabled={pending}>
         {pending ? "Salvando…" : "Salvar funcionalidades"}
       </button>
@@ -64,7 +64,7 @@ export function ProfileForm({ fullName, bio }: { fullName: string; bio: string }
           {state.error}
         </p>
       ) : null}
-      {state.message ? <p className="text-sm text-accent">{state.message}</p> : null}
+      {state.message ? <p className="text-sm text-accent-fg">{state.message}</p> : null}
       <button type="submit" className="btn btn-secondary" disabled={pending}>
         {pending ? "Salvando…" : "Salvar perfil"}
       </button>

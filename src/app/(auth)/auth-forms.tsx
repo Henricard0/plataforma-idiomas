@@ -17,12 +17,12 @@ export function LoginForm() {
         <p className="mt-1 text-sm text-muted">Acesse suas aulas, cursos e comunidades.</p>
       </div>
       {linkError && !state.error ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-danger" role="alert">
+        <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-danger" role="alert">
           O link de acesso expirou ou já foi usado. Entre com e-mail e senha.
         </p>
       ) : null}
       {state.error ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-danger" role="alert">
+        <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-danger" role="alert">
           {state.error}
         </p>
       ) : null}
@@ -44,7 +44,7 @@ export function LoginForm() {
       </button>
       <p className="text-center text-sm text-muted">
         Ainda não tem conta?{" "}
-        <Link href="/cadastro" className="font-medium text-accent hover:underline">
+        <Link href="/cadastro" className="font-medium text-accent-fg hover:underline">
           Criar conta
         </Link>
       </p>
@@ -74,7 +74,7 @@ export function SignupForm() {
         <p className="mt-1 text-sm text-muted">Leva menos de um minuto.</p>
       </div>
       {state.error ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-danger" role="alert">
+        <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-danger" role="alert">
           {state.error}
         </p>
       ) : null}
@@ -110,7 +110,7 @@ export function SignupForm() {
       </button>
       <p className="text-center text-sm text-muted">
         Já tem conta?{" "}
-        <Link href="/entrar" className="font-medium text-accent hover:underline">
+        <Link href="/entrar" className="font-medium text-accent-fg hover:underline">
           Entrar
         </Link>
       </p>

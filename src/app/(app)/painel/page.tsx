@@ -125,7 +125,7 @@ export default async function DashboardPage() {
       {viewer.isTeacher && viewer.enabledFeatures.length === 0 ? (
         <div className="card mb-8 flex flex-col gap-4 border-accent/40 bg-accent-soft p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-semibold text-accent">
+            <p className="font-semibold text-accent-fg">
               Escolha o que você vai usar
             </p>
             <p className="mt-1 text-sm text-ink/80">
@@ -169,7 +169,7 @@ export default async function DashboardPage() {
             Você tem <strong>{unread}</strong> conversa{unread === 1 ? "" : "s"}{" "}
             com mensagens novas.
           </span>
-          <span className="text-sm font-medium text-accent">
+          <span className="text-sm font-medium text-accent-fg">
             Abrir mensagens
           </span>
         </Link>
@@ -182,7 +182,7 @@ export default async function DashboardPage() {
             action={
               <Link
                 href="/aulas"
-                className="text-sm text-accent hover:underline"
+                className="text-sm text-accent-fg hover:underline"
               >
                 Ver todas
               </Link>
@@ -201,7 +201,7 @@ export default async function DashboardPage() {
                       href={`/aulas/${c.id}`}
                       className="card flex items-center gap-3 px-4 py-3 hover:border-accent/40"
                     >
-                      <VideoIcon size={18} className="shrink-0 text-accent" />
+                      <VideoIcon size={18} className="shrink-0 text-accent-fg" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">
                           {c.title}
@@ -225,7 +225,7 @@ export default async function DashboardPage() {
             action={
               <Link
                 href="/lives"
-                className="text-sm text-accent hover:underline"
+                className="text-sm text-accent-fg hover:underline"
               >
                 Ver agenda
               </Link>
@@ -246,7 +246,7 @@ export default async function DashboardPage() {
                     >
                       <RadioIcon
                         size={18}
-                        className={`shrink-0 ${l.status === "live" ? "text-live" : "text-accent"}`}
+                        className={`shrink-0 ${l.status === "live" ? "text-live" : "text-accent-fg"}`}
                       />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">
@@ -274,7 +274,7 @@ export default async function DashboardPage() {
           action={
             <Link
               href="/cursos"
-              className="text-sm text-accent hover:underline"
+              className="text-sm text-accent-fg hover:underline"
             >
               Cursos gravados
             </Link>
@@ -325,7 +325,7 @@ export default async function DashboardPage() {
                       className="card flex h-full flex-col gap-1 p-4 hover:border-accent/40"
                     >
                       <span className="flex items-center gap-2 text-xs text-muted">
-                        <PlayIcon size={14} className="text-accent" />{" "}
+                        <PlayIcon size={14} className="text-accent-fg" />{" "}
                         {course?.title}
                       </span>
                       <span className="text-sm font-medium">{e.title}</span>

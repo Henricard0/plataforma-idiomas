@@ -49,10 +49,10 @@ export function EmptyState({ title, description, action }: { title: string; desc
 type BadgeTone = "neutral" | "accent" | "live" | "warning";
 
 const toneClasses: Record<BadgeTone, string> = {
-  neutral: "bg-black/5 text-muted",
-  accent: "bg-accent-soft text-accent",
+  neutral: "bg-white/5 text-muted",
+  accent: "bg-accent-soft text-accent-fg",
   live: "bg-live text-white",
-  warning: "bg-amber-100 text-amber-800",
+  warning: "bg-amber-400/15 text-amber-300",
 };
 
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: BadgeTone }) {
@@ -69,7 +69,7 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
 export function Avatar({ name, size = 32 }: { name: string | null | undefined; size?: number }) {
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-accent-soft font-medium text-accent"
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-accent-soft font-medium text-accent-fg"
       style={{ width: size, height: size, fontSize: Math.max(11, size * 0.38) }}
       aria-hidden="true"
     >
@@ -101,7 +101,7 @@ export function Field({
 }
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded-lg bg-black/5 ${className}`} />;
+  return <div className={`animate-pulse rounded-lg bg-white/5 ${className}`} />;
 }
 
 export function PageSkeleton() {
@@ -121,9 +121,9 @@ export function PageSkeleton() {
 export function Notice({ tone = "info", children }: { tone?: "info" | "success" | "error"; children: ReactNode }) {
   const cls =
     tone === "success"
-      ? "border-accent/30 bg-accent-soft text-accent"
+      ? "border-accent/30 bg-accent-soft text-accent-fg"
       : tone === "error"
-        ? "border-red-200 bg-red-50 text-danger"
+        ? "border-red-500/30 bg-red-500/10 text-danger"
         : "border-line bg-surface text-muted";
   return <div className={`mb-6 rounded-lg border px-4 py-3 text-sm ${cls}`}>{children}</div>;
 }

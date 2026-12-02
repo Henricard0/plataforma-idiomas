@@ -58,7 +58,7 @@ export default async function CommunitiesPage() {
                       Abrir
                     </Link>
                     {c.joined ? (
-                      <span className="inline-flex h-8 items-center text-[13px] text-accent">Você participa</span>
+                      <span className="inline-flex h-8 items-center text-[13px] text-accent-fg">Você participa</span>
                     ) : (
                       <form action={joinCommunity}>
                         <input type="hidden" name="community_id" value={c.id} />

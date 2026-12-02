@@ -92,7 +92,7 @@ export function EpisodeUploader({ viewerId, courseId, nextNumber }: { viewerId: 
         <p className="hint">Escolha uma data futura para agendar o episódio da semana.</p>
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="is_free_preview" className="accent-accent" />
+        <input type="checkbox" name="is_free_preview" className="accent-accent-fg" />
         Prévia grátis (qualquer aluno pode assistir)
       </label>
       {error ? (
@@ -100,7 +100,7 @@ export function EpisodeUploader({ viewerId, courseId, nextNumber }: { viewerId: 
           {error}
         </p>
       ) : null}
-      {status === "done" ? <p className="text-sm text-accent">Episódio salvo.</p> : null}
+      {status === "done" ? <p className="text-sm text-accent-fg">Episódio salvo.</p> : null}
       <button type="submit" className="btn btn-primary w-full" disabled={status === "uploading"}>
         {status === "uploading" ? "Enviando vídeo…" : "Adicionar episódio"}
       </button>

@@ -138,7 +138,7 @@ export default async function MessagesPage() {
                   <div className="max-h-44 space-y-1.5 overflow-y-auto rounded-lg border border-line p-2">
                     {contacts.map((p) => (
                       <label key={p.id} className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" name="member_ids" value={p.id} className="accent-accent" />
+                        <input type="checkbox" name="member_ids" value={p.id} className="accent-accent-fg" />
                         {p.full_name}
                       </label>
                     ))}

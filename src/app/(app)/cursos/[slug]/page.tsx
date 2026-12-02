@@ -4,7 +4,7 @@ import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
 import { one } from "@/lib/queries";
-import { categoryLabel } from "@/lib/config";
+import { categoryLabel, courseCoverUrl } from "@/lib/config";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
 import { Badge, Notice, PageHeader } from "@/components/ui";
 import { SubmitButton } from "@/components/form-controls";
@@ -22,7 +22,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const { data: course } = await supabase
     .from("courses")
     .select(
-      "id, slug, title, description, category, level, price_cents, currency, billing, published, teacher_id, teacher:profiles!teacher_id(full_name)",
+      "id, slug, title, description, category, cover_path, level, price_cents, currency, billing, published, teacher_id, teacher:profiles!teacher_id(full_name)",
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -76,11 +76,17 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
       {isOwner && !course.published ? (
         <Notice>
           Este curso ainda é um rascunho e não aparece para os alunos.{" "}
-          <Link href={`/estudio/${course.id}`} className="font-medium text-accent hover:underline">
+          <Link href={`/estudio/${course.id}`} className="font-medium text-accent-fg hover:underline">
             Publicar no Estúdio
           </Link>
         </Notice>
       ) : null}
+
+      <div className="relative mb-8 aspect-[3/1] overflow-hidden rounded-xl bg-black sm:aspect-[4/1]">
+        {/* eslint-disable-next-line @next/next/no-img-element -- capa do storage ou foto padrão */}
+        <img src={courseCoverUrl(course.cover_path, course.category)} alt="" className="h-full w-full object-cover opacity-80" />
+        <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/20 to-transparent" />
+      </div>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0">
@@ -130,7 +136,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
                       {e.is_free_preview && !hasAccess ? <Badge tone="accent">Grátis</Badge> : null}
                       {!isReleased ? <Badge>Agendado</Badge> : null}
                       {canWatch ? (
-                        <PlayIcon size={18} className="text-accent" />
+                        <PlayIcon size={18} className="text-accent-fg" />
                       ) : (
                         <LockIcon size={16} className="text-muted" />
                       )}

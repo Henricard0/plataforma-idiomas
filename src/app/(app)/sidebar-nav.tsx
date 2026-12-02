@@ -109,7 +109,7 @@ export function SidebarNav({
         <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button
             type="button"
-            className="absolute inset-0 bg-black/40"
+            className="absolute inset-0 bg-black/60"
             aria-label="Fechar menu"
             onClick={() => setDrawerOpen(false)}
           />
@@ -208,7 +208,7 @@ function NavList({
               title={collapsed ? label : undefined}
               className={`flex h-10 items-center gap-3 rounded-lg text-sm transition-colors ${
                 collapsed ? "justify-center px-0" : "px-3"
-              } ${active ? "bg-accent-soft font-medium text-accent" : "text-ink/80 hover:bg-black/5 hover:text-ink"}`}
+              } ${active ? "bg-accent-soft font-medium text-accent-fg" : "text-ink/80 hover:bg-white/5 hover:text-ink"}`}
             >
               <Icon size={18} />
               <span className={collapsed ? "sr-only" : "truncate"}>{label}</span>

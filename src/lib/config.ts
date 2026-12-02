@@ -48,6 +48,23 @@ export function isLanguageCategory(code: string | null | undefined) {
   return CATEGORY_GROUPS[0].items.some((c) => c.code === code);
 }
 
+/** Foto padrão (em /public/img) para cursos sem capa, por área. */
+const CATEGORY_IMAGES: Record<string, string> = {
+  en: "livros", es: "leitura", fr: "caderno", it: "livros", de: "quadro", pt: "leitura",
+  programacao: "programacao", musica: "musica", matematica: "quadro", ciencias: "fotografia",
+  negocios: "mesa", design: "desenho", saude: "leitura", vestibular: "caderno", outros: "audio",
+};
+
+export function categoryImage(code: string | null | undefined) {
+  return `/img/${CATEGORY_IMAGES[code ?? ""] ?? "livros"}.jpg`;
+}
+
+/** URL pública da capa enviada pelo professor (ou a foto padrão da área). */
+export function courseCoverUrl(coverPath: string | null | undefined, category: string | null | undefined) {
+  if (!coverPath) return categoryImage(category);
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/public-assets/${coverPath}`;
+}
+
 export const LEVELS = ["Iniciante", "Básico", "Intermediário", "Avançado", "Conversação"] as const;
 
 /** Funcionalidades que cada professor liga ou desliga em Configurações. */

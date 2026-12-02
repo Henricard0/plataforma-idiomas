@@ -188,7 +188,7 @@ export function VideoRoom({
             <>
               {warning ? (
                 <div
-                  className="absolute inset-x-0 top-0 z-10 flex items-start gap-3 bg-amber-100 px-4 py-2 text-sm text-amber-900"
+                  className="absolute inset-x-0 top-0 z-10 flex items-start gap-3 bg-amber-400/15 px-4 py-2 text-sm text-amber-200"
                   role="alert"
                 >
                   <p className="flex-1 text-center">{warning}</p>

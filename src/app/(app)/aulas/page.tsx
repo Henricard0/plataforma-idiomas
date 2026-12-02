@@ -123,7 +123,7 @@ export default async function ClassesPage() {
                   {roster.length === 0 ? (
                     <p className="text-sm text-muted">
                       Você ainda não tem alunos.{" "}
-                      <Link href="/alunos" className="text-accent hover:underline">
+                      <Link href="/alunos" className="text-accent-fg hover:underline">
                         Adicionar alunos
                       </Link>
                     </p>
@@ -131,7 +131,7 @@ export default async function ClassesPage() {
                     <div className="max-h-44 space-y-1.5 overflow-y-auto rounded-lg border border-line p-2">
                       {roster.map((s) => (
                         <label key={s.id} className="flex items-center gap-2 rounded px-1 py-0.5 text-sm hover:bg-paper">
-                          <input type="checkbox" name="student_ids" value={s.id} className="accent-accent" />
+                          <input type="checkbox" name="student_ids" value={s.id} className="accent-accent-fg" />
                           {s.full_name}
                         </label>
                       ))}

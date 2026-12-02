@@ -183,3 +183,28 @@ export async function revokeAccess(formData: FormData) {
   await supabase.from("enrollments").delete().eq("id", id).eq("provider", "manual");
   revalidatePath(`/estudio/${courseId}`);
 }
+
+/** Salva a capa do curso (já enviada ao bucket público) e apaga a anterior. */
+export async function setCourseCover(courseId: string, coverPath: string | null): Promise<{ error?: string }> {
+  const viewer = await requireTeacher();
+  if (coverPath && !coverPath.startsWith(`${viewer.id}/capas/`)) return { error: "Imagem inválida." };
+
+  const supabase = await createClient();
+  const { data: course } = await supabase
+    .from("courses")
+    .select("cover_path")
+    .eq("id", courseId)
+    .eq("teacher_id", viewer.id)
+    .maybeSingle();
+  if (!course) return { error: "Curso não encontrado." };
+
+  const { error } = await supabase.from("courses").update({ cover_path: coverPath }).eq("id", courseId);
+  if (error) return { error: "Não foi possível salvar a capa." };
+  if (course.cover_path && course.cover_path !== coverPath) {
+    await supabase.storage.from("public-assets").remove([course.cover_path]);
+  }
+
+  revalidatePath(`/estudio/${courseId}`);
+  revalidatePath("/cursos");
+  return {};
+}

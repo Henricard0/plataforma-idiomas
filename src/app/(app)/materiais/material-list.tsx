@@ -34,7 +34,7 @@ export function MaterialList({
     <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
       {items.map((m) => (
         <li key={m.id} className="flex items-start gap-3 px-4 py-3.5">
-          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
+          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-fg">
             <FileIcon size={18} />
           </span>
           <div className="min-w-0 flex-1">
