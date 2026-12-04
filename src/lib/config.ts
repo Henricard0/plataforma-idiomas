@@ -71,7 +71,7 @@ export const LEVELS = ["Iniciante", "Básico", "Intermediário", "Avançado", "C
 export const FEATURES = [
   { key: "live_classes", label: "Aulas ao vivo", description: "Agendar aulas com seus alunos e dar aula por vídeo." },
   { key: "materials", label: "Materiais", description: "Enviar apostilas, áudios e exercícios para os alunos." },
-  { key: "recorded_courses", label: "Cursos gravados", description: "Criar cursos com episódios e vender por assinatura ou pagamento único." },
+  { key: "recorded_courses", label: "Cursos gravados", description: "Criar cursos com episódios e vender com pagamento único e acesso vitalício." },
   { key: "lives", label: "Lives", description: "Transmitir aulões para muitos alunos, com chat." },
   { key: "messages", label: "Mensagens", description: "Conversar com seus alunos e criar grupos." },
   { key: "communities", label: "Comunidades", description: "Criar espaços por área para os alunos publicarem e conversarem." },
