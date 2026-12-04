@@ -1,5 +1,5 @@
 // Ajuste aqui o nome da escola, as áreas oferecidas e o fuso horário.
-export const APP_NAME = "Mosaico";
+export const APP_NAME = "Trilhar";
 export const APP_TAGLINE = "Cursos de várias áreas num lugar só: aulas ao vivo, cursos gravados, lives e comunidade.";
 export const APP_TIMEZONE = "America/Sao_Paulo";
 
