@@ -24,7 +24,7 @@ export default async function MaterialsPage({ searchParams }: PageProps<"/materi
   let materialsQuery = supabase
     .from("materials")
     .select(
-      "id, title, description, file_name, size_bytes, created_at, teacher_id, teacher:profiles!teacher_id(full_name), class:classes(title)",
+      "id, title, description, file_name, size_bytes, created_at, teacher_id, class_id, teacher:profiles!teacher_id(full_name), class:classes(title)",
       { count: "exact" },
     )
     .order("created_at", { ascending: false })
@@ -92,6 +92,7 @@ export default async function MaterialsPage({ searchParams }: PageProps<"/materi
           <MaterialList
             items={items}
             viewerId={viewer.id}
+            classes={canCreate ? classes : undefined}
             emptyText={
               query
                 ? `Nenhum material com "${query}" no título.`

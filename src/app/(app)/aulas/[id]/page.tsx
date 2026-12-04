@@ -39,7 +39,7 @@ export default async function ClassPage({ params }: PageProps<"/aulas/[id]">) {
   const [{ data: materialRows }, roster] = await Promise.all([
     supabase
       .from("materials")
-      .select("id, title, description, file_name, size_bytes, created_at, teacher_id")
+      .select("id, title, description, file_name, size_bytes, created_at, teacher_id, class_id")
       .eq("class_id", cls.id)
       .order("created_at", { ascending: false }),
     isOwner ? getRoster(supabase, viewer.id) : Promise.resolve([]),

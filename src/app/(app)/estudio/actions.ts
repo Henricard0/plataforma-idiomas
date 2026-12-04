@@ -212,3 +212,65 @@ export async function setCourseCover(courseId: string, coverPath: string | null)
   revalidatePath("/cursos");
   return {};
 }
+
+export type EpisodeUpdate = {
+  episodeId: string;
+  title: string;
+  description: string;
+  releaseAt: string;
+  isFreePreview: boolean;
+};
+
+/** Edita título, descrição, data de lançamento e prévia grátis de uma aula. */
+export async function updateEpisode(input: EpisodeUpdate): Promise<{ error?: string }> {
+  await requireTeacher();
+  if (!input.title.trim()) return { error: "Dê um título à aula." };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("episodes")
+    .update({
+      title: input.title.trim(),
+      description: input.description.trim() || null,
+      release_at: input.releaseAt || new Date().toISOString(),
+      is_free_preview: input.isFreePreview,
+    })
+    .eq("id", input.episodeId)
+    .select("course_id")
+    .maybeSingle();
+  if (error || !data) return { error: "Não foi possível salvar a aula." };
+
+  updateTag("catalog");
+  revalidatePath(`/estudio/${data.course_id}`);
+  revalidatePath("/cursos", "layout");
+  return {};
+}
+
+/** Liga um vídeo (já enviado ao storage) a uma aula e apaga o vídeo anterior. */
+export async function setEpisodeVideo(
+  episodeId: string,
+  videoPath: string,
+  durationSec: number | null,
+): Promise<{ error?: string }> {
+  const viewer = await requireTeacher();
+  const supabase = await createClient();
+  const { data: episode } = await supabase
+    .from("episodes")
+    .select("course_id, video_path")
+    .eq("id", episodeId)
+    .maybeSingle();
+  if (!episode) return { error: "Aula não encontrada." };
+  if (!videoPath.startsWith(`${viewer.id}/${episode.course_id}/`)) return { error: "Vídeo inválido." };
+
+  const { error } = await supabase
+    .from("episodes")
+    .update({ video_path: videoPath, duration_sec: durationSec })
+    .eq("id", episodeId);
+  if (error) return { error: "Não foi possível salvar o vídeo." };
+  if (episode.video_path && episode.video_path !== videoPath) {
+    await supabase.storage.from("course-videos").remove([episode.video_path]);
+  }
+
+  revalidatePath(`/estudio/${episode.course_id}`);
+  revalidatePath("/cursos", "layout");
+  return {};
+}

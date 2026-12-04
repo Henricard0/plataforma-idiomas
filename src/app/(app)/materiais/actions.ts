@@ -58,3 +58,51 @@ export async function deleteMaterial(formData: FormData) {
   revalidatePath("/materiais");
   if (material.class_id) revalidatePath(`/aulas/${material.class_id}`);
 }
+
+export type MaterialUpdate = {
+  materialId: string;
+  title: string;
+  description: string;
+  /** undefined = não muda quem pode ver; "" = todos os alunos; id = só aquela aula. */
+  classId?: string;
+  file?: { path: string; name: string; mimeType: string; sizeBytes: number };
+};
+
+/** Edita um material: dados, quem pode ver e, se vier, troca o arquivo. */
+export async function updateMaterial(input: MaterialUpdate): Promise<{ error?: string }> {
+  const viewer = await requireTeacher();
+  if (!input.title.trim()) return { error: "Dê um título ao material." };
+  if (input.file && !input.file.path.startsWith(`${viewer.id}/`)) return { error: "Arquivo inválido." };
+
+  const supabase = await createClient();
+  const { data: current } = await supabase
+    .from("materials")
+    .select("file_path, class_id")
+    .eq("id", input.materialId)
+    .eq("teacher_id", viewer.id)
+    .maybeSingle();
+  if (!current) return { error: "Material não encontrado." };
+
+  const changes: Record<string, unknown> = {
+    title: input.title.trim(),
+    description: input.description.trim() || null,
+  };
+  if (input.classId !== undefined) changes.class_id = input.classId || null;
+  if (input.file) {
+    changes.file_path = input.file.path;
+    changes.file_name = input.file.name;
+    changes.mime_type = input.file.mimeType || null;
+    changes.size_bytes = input.file.sizeBytes;
+  }
+
+  const { error } = await supabase.from("materials").update(changes).eq("id", input.materialId);
+  if (error) return { error: "Não foi possível salvar o material." };
+  if (input.file && current.file_path !== input.file.path) {
+    await supabase.storage.from("materials").remove([current.file_path]);
+  }
+
+  revalidatePath("/materiais");
+  if (current.class_id) revalidatePath(`/aulas/${current.class_id}`);
+  if (input.classId) revalidatePath(`/aulas/${input.classId}`);
+  return {};
+}

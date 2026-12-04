@@ -13,6 +13,7 @@ import { deleteCourse, deleteEpisode, revokeAccess, updateCourse } from "../acti
 import { EpisodeUploader } from "./episode-uploader";
 import { GrantAccessForm } from "./grant-access-form";
 import { CoverUploader } from "./cover-uploader";
+import { EpisodeItem } from "./episode-item";
 import { courseCoverUrl } from "@/lib/config";
 
 export const metadata = { title: "Editar curso" };
@@ -36,7 +37,7 @@ export default async function StudioCoursePage({ params }: PageProps<"/estudio/[
   const [{ data: episodes }, { data: enrollments }] = await Promise.all([
     supabase
       .from("episodes")
-      .select("id, title, release_at, is_free_preview, duration_sec")
+      .select("id, title, description, release_at, is_free_preview, duration_sec, video_path")
       .eq("course_id", course.id)
       .order("release_at", { ascending: true }),
     supabase
@@ -74,23 +75,29 @@ export default async function StudioCoursePage({ params }: PageProps<"/estudio/[
                 {list.map((e, i) => {
                   const scheduled = new Date(e.release_at).getTime() > now;
                   return (
-                    <li key={e.id} className="flex items-center gap-3 px-4 py-3">
-                      <span className="w-6 shrink-0 text-sm text-muted">{i + 1}</span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{e.title}</p>
-                        <p className="text-xs text-muted">
-                          {scheduled ? "Sai em " : "Lançado em "}
-                          {formatDateTime(e.release_at)}
-                          {e.duration_sec ? ` · ${Math.max(1, Math.round(e.duration_sec / 60))} min` : ""}
-                        </p>
-                      </div>
-                      {scheduled ? <Badge tone="warning">Agendado</Badge> : null}
-                      {e.is_free_preview ? <Badge tone="accent">Prévia grátis</Badge> : null}
-                      <form action={deleteEpisode}>
-                        <input type="hidden" name="episode_id" value={e.id} />
-                        <ConfirmSubmit message={`Excluir "${e.title}"? O vídeo será apagado.`}>Excluir</ConfirmSubmit>
-                      </form>
-                    </li>
+                    <EpisodeItem
+                      key={e.id}
+                      index={i + 1}
+                      viewerId={viewer.id}
+                      courseId={course.id}
+                      scheduled={scheduled}
+                      dateLabel={`${scheduled ? "Sai em " : "Lançado em "}${formatDateTime(e.release_at)}`}
+                      episode={{
+                        id: e.id,
+                        title: e.title,
+                        description: e.description,
+                        release_at: e.release_at,
+                        is_free_preview: e.is_free_preview,
+                        duration_sec: e.duration_sec,
+                        hasVideo: Boolean(e.video_path),
+                      }}
+                      deleteForm={
+                        <form action={deleteEpisode}>
+                          <input type="hidden" name="episode_id" value={e.id} />
+                          <ConfirmSubmit message={`Excluir "${e.title}"? O vídeo será apagado.`}>Excluir</ConfirmSubmit>
+                        </form>
+                      }
+                    />
                   );
                 })}
               </ol>

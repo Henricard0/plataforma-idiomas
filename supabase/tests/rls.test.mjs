@@ -26,7 +26,7 @@ alter default privileges in schema public grant all on sequences to anon, authen
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 `
 await db.exec(stubs)
-for (const f of ['0001_init.sql', '0002_harden_functions.sql', '0003_materials_policy_performance.sql', '0004_categories_and_teacher_features.sql']) {
+for (const f of ['0001_init.sql', '0002_harden_functions.sql', '0003_materials_policy_performance.sql', '0004_categories_and_teacher_features.sql', '0005_course_covers.sql', '0006_public_catalog.sql', '0007_materials_update_policy.sql']) {
   await db.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'))
 }
 console.log('migration applied OK')
@@ -85,6 +85,9 @@ await expectOk('teacher material (class)', T, `insert into materials (teacher_id
 await expectOk('teacher material (all students)', T, `insert into materials (teacher_id,title,file_path,file_name) values ('${T}','Gramática','${T}/gram.pdf','gram.pdf')`)
 await expectError('teacher material in other folder', T, `insert into materials (teacher_id,title,file_path,file_name) values ('${T}','X','${S1}/x.pdf','x.pdf')`)
 await expectRows('S1 sees 2 materials', S1, `select * from materials`, 2)
+await expectRows('teacher edits own material', T, `update materials set title='Gramática revisada' where file_path='${T}/gram.pdf' returning id`, 1)
+await expectRows('student cannot edit material', S1, `update materials set title='hack' where file_path='${T}/gram.pdf' returning id`, 0)
+await expectError('teacher cannot point material to another folder', T, `update materials set file_path='${S1}/x.pdf' where file_path='${T}/gram.pdf'`)
 await expectRows('S2 sees 0 materials', S2, `select * from materials`, 0)
 await expectOk('teacher uploads storage object', T, `insert into storage.objects (bucket_id,name) values ('materials','${T}/vocab.pdf'),('materials','${T}/gram.pdf'),('materials','${T}/secret.pdf')`)
 await expectError('student cannot upload material', S1, `insert into storage.objects (bucket_id,name) values ('materials','${S1}/a.pdf')`)
