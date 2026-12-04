@@ -56,7 +56,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Tudo, menos arquivos estáticos e o webhook do Stripe (que não tem sessão).
+    // Tudo, menos arquivos estáticos e os webhooks de pagamento (que não têm sessão).
     "/((?!_next/static|_next/image|favicon.ico|api/webhooks|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

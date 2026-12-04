@@ -7,9 +7,8 @@ import { one } from "@/lib/queries";
 import { categoryLabel, courseCoverUrl } from "@/lib/config";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
 import { Badge, Notice, PageHeader } from "@/components/ui";
-import { SubmitButton } from "@/components/form-controls";
 import { ArrowLeftIcon, CheckIcon, LockIcon, PlayIcon } from "@/components/icons";
-import { openBillingPortal, startCheckout } from "../actions";
+import { BuyForm } from "./buy-form";
 
 const WEEK = 7 * 86_400_000;
 
@@ -36,7 +35,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
       .order("release_at", { ascending: true }),
     supabase
       .from("enrollments")
-      .select("status, provider, stripe_subscription_id")
+      .select("status, provider, checkout_url, paid_until")
       .eq("course_id", course.id)
       .eq("user_id", viewer.id)
       .maybeSingle(),
@@ -52,9 +51,8 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const released = list.filter((e) => new Date(e.release_at).getTime() <= now);
   const nextUp = released.find((e) => !watched.has(e.id)) ?? released[0];
   const latest = released[released.length - 1];
-  const monthly = course.billing === "monthly";
   const priceLabel =
-    course.price_cents === 0 ? "Grátis" : `${formatPrice(course.price_cents, course.currency)}${monthly ? "/mês" : ""}`;
+    course.price_cents === 0 ? "Grátis" : formatPrice(course.price_cents, course.currency);
 
   return (
     <>
@@ -64,14 +62,22 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
 
       {compra === "sucesso" && !hasAccess ? (
         <Notice tone="success">
-          Pagamento enviado! Assim que o Stripe confirmar (no Pix pode levar alguns minutos), os episódios são liberados
+          Pagamento enviado! Assim que o Mercado Pago aprovar (Pix e cartão levam segundos), os episódios são liberados
           aqui automaticamente. Atualize a página em instantes.
         </Notice>
       ) : null}
-      {compra === "sucesso" && hasAccess ? <Notice tone="success">Tudo certo! O curso já está liberado para você.</Notice> : null}
-      {compra === "cancelada" ? <Notice>O pagamento foi cancelado. Nada foi cobrado.</Notice> : null}
-      {enrollment?.status === "pending" && !hasAccess ? (
-        <Notice>Seu pagamento está aguardando confirmação.</Notice>
+      {compra === "sucesso" && hasAccess ? <Notice tone="success">Tudo certo! O curso está liberado para você.</Notice> : null}
+      {compra === "pendente" ? (
+        <Notice>Pagamento em processamento. Boleto leva até 3 dias úteis; o curso é liberado assim que for aprovado.</Notice>
+      ) : null}
+      {compra === "falhou" ? <Notice tone="error">O pagamento não foi concluído. Nada foi cobrado; você pode tentar de novo.</Notice> : null}
+      {enrollment?.status === "pending" && !hasAccess && enrollment.checkout_url && !compra ? (
+        <Notice>
+          Você começou uma compra deste curso.{" "}
+          <a href={enrollment.checkout_url} className="font-medium text-accent-fg hover:underline">
+            Continuar o pagamento
+          </a>
+        </Notice>
       ) : null}
       {isOwner && !course.published ? (
         <Notice>
@@ -176,32 +182,17 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
                     Editar no Estúdio
                   </Link>
                 ) : null}
-                {enrollment?.stripe_subscription_id ? (
-                  <form action={openBillingPortal}>
-                    <input type="hidden" name="course_id" value={course.id} />
-                    <SubmitButton className="btn btn-secondary w-full" pendingLabel="Abrindo…">
-                      Gerenciar assinatura
-                    </SubmitButton>
-                  </form>
-                ) : null}
               </>
             ) : (
               <>
                 <div>
                   <p className="text-2xl font-semibold">{priceLabel}</p>
                   <p className="mt-1 text-sm text-muted">
-                    {monthly
-                      ? "Assinatura mensal. Episódios novos toda semana, cancele quando quiser."
-                      : "Pagamento único. Acesso a todos os episódios, inclusive os próximos."}
+                    Pagamento único com acesso vitalício a todos os episódios, inclusive os que ainda vão sair.
                   </p>
                 </div>
-                <form action={startCheckout}>
-                  <input type="hidden" name="course_id" value={course.id} />
-                  <SubmitButton className="btn btn-primary w-full" pendingLabel="Abrindo pagamento…">
-                    {monthly ? "Assinar o curso" : "Comprar o curso"}
-                  </SubmitButton>
-                </form>
-                <p className="text-xs text-muted">Pagamento seguro pelo Stripe.</p>
+                <BuyForm courseId={course.id} label="Comprar o curso" />
+                <p className="text-xs text-muted">Pix, cartão ou boleto. Pagamento seguro pelo Mercado Pago.</p>
               </>
             )}
             <dl className="space-y-1.5 border-t border-line pt-4 text-sm">

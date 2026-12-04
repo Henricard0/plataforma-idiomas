@@ -7,14 +7,13 @@ import { createClient } from "@/lib/supabase/server";
 import { parsePriceToCents, slugify } from "@/lib/format";
 
 function courseFields(formData: FormData) {
-  const billing = formData.get("billing") === "one_time" ? "one_time" : "monthly";
   return {
     title: String(formData.get("title") ?? "").trim(),
     description: String(formData.get("description") ?? "").trim() || null,
     category: String(formData.get("category") ?? "en"),
     level: String(formData.get("level") ?? "") || null,
     price_cents: parsePriceToCents(String(formData.get("price") ?? "0")),
-    billing,
+    billing: "one_time" as const,
   };
 }
 
@@ -161,10 +160,10 @@ export async function grantAccess(_prev: AccessState, formData: FormData): Promi
     .eq("user_id", person.id)
     .maybeSingle();
 
-  if (existing?.provider === "stripe") {
+  if (existing && existing.provider !== "manual") {
     return existing.status === "active"
       ? { message: `${person.full_name} já tem acesso pago a este curso.` }
-      : { error: `${person.full_name} tem uma compra pelo Stripe neste curso. Resolva o pagamento pelo painel do Stripe.` };
+      : { error: `${person.full_name} tem uma compra em andamento neste curso. Aguarde o pagamento ser confirmado.` };
   }
 
   const { error } = existing

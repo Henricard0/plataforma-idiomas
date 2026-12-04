@@ -158,9 +158,6 @@ function CourseGrid({
                 ) : (
                   <span className="text-sm font-semibold">
                     {c.price_cents === 0 ? "Grátis" : formatPrice(c.price_cents, c.currency)}
-                    {c.billing === "monthly" && c.price_cents > 0 ? (
-                      <span className="font-normal text-muted">/mês</span>
-                    ) : null}
                   </span>
                 )}
               </div>

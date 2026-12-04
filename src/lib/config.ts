@@ -79,3 +79,9 @@ export const FEATURES = [
 
 export type FeatureKey = (typeof FEATURES)[number]["key"];
 export const ALL_FEATURES: FeatureKey[] = FEATURES.map((f) => f.key);
+
+/**
+ * Comissão da plataforma sobre o preço de cada venda de curso, em %. O Mercado Pago separa
+ * essa parte automaticamente (split); o resto, menos a taxa do Mercado Pago, cai na conta do professor.
+ */
+export const PLATFORM_FEE_PERCENT = 35;

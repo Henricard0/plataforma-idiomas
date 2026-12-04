@@ -178,7 +178,7 @@ async function Showcase() {
     priceLabel:
       c.price_cents === 0
         ? "Grátis"
-        : `${formatPrice(c.price_cents, c.currency)}${c.billing === "monthly" ? "/mês" : ""}`,
+        : `${formatPrice(c.price_cents, c.currency)}`,
     coverUrl: courseCoverUrl(c.cover_path, c.category),
     teacherName: c.teacher_name,
     episodeCount: c.episode_count,

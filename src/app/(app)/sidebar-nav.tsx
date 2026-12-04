@@ -21,6 +21,7 @@ import {
   RadioIcon,
   UsersIcon,
   VideoIcon,
+  WalletIcon,
 } from "@/components/icons";
 import { signOut } from "../(auth)/actions";
 
@@ -40,6 +41,7 @@ const mainItems: Item[] = [
 const teacherItems: Item[] = [
   { href: "/alunos", label: "Meus alunos", icon: UsersIcon },
   { href: "/estudio", label: "Estúdio de cursos", icon: LayersIcon, feature: "recorded_courses" },
+  { href: "/recebimentos", label: "Recebimentos", icon: WalletIcon, feature: "recorded_courses" },
 ];
 
 const settingsItem: Item = { href: "/configuracoes", label: "Configurações", icon: SettingsIcon };

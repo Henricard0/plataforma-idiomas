@@ -51,17 +51,13 @@ export function CourseFields({ values }: { values?: CourseFormValues }) {
           </select>
         </Field>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Preço (R$)" htmlFor="course-price" hint="Use 0 para curso gratuito.">
-          <input id="course-price" name="price" inputMode="decimal" defaultValue={price} className="input" placeholder="49,90" />
-        </Field>
-        <Field label="Cobrança" htmlFor="course-billing">
-          <select id="course-billing" name="billing" defaultValue={values?.billing ?? "monthly"} className="input">
-            <option value="monthly">Assinatura mensal</option>
-            <option value="one_time">Pagamento único</option>
-          </select>
-        </Field>
-      </div>
+      <Field
+        label="Preço (R$)"
+        htmlFor="course-price"
+        hint="Pagamento único: o aluno compra uma vez e tem acesso para sempre. Use 0 para curso gratuito."
+      >
+        <input id="course-price" name="price" inputMode="decimal" defaultValue={price} className="input sm:max-w-60" placeholder="197,00" />
+      </Field>
     </div>
   );
 }

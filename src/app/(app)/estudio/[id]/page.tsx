@@ -2,10 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireTeacher } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { requestNow } from "@/lib/time";
 import { one } from "@/lib/queries";
 import { formatDateTime } from "@/lib/format";
-import { Badge, PageHeader, Section } from "@/components/ui";
+import { Badge, Notice, PageHeader, Section } from "@/components/ui";
 import { ConfirmSubmit, SubmitButton } from "@/components/form-controls";
 import { ArrowLeftIcon } from "@/components/icons";
 import { CourseFields, type CourseFormValues } from "../course-form";
@@ -18,7 +19,7 @@ import { courseCoverUrl } from "@/lib/config";
 
 export const metadata = { title: "Editar curso" };
 
-const providerLabel: Record<string, string> = { stripe: "Pagamento", manual: "Liberado por você" };
+const providerLabel: Record<string, string> = { stripe: "Pagamento", mercadopago: "Mercado Pago", manual: "Liberado por você" };
 const statusLabel: Record<string, string> = { active: "Ativo", pending: "Aguardando pagamento", canceled: "Cancelado" };
 
 export default async function StudioCoursePage({ params }: PageProps<"/estudio/[id]">) {
@@ -34,7 +35,7 @@ export default async function StudioCoursePage({ params }: PageProps<"/estudio/[
     .maybeSingle();
   if (!course) notFound();
 
-  const [{ data: episodes }, { data: enrollments }] = await Promise.all([
+  const [{ data: episodes }, { data: enrollments }, { data: payout }] = await Promise.all([
     supabase
       .from("episodes")
       .select("id, title, description, release_at, is_free_preview, duration_sec, video_path")
@@ -45,6 +46,7 @@ export default async function StudioCoursePage({ params }: PageProps<"/estudio/[
       .select("id, status, provider, created_at, student:profiles!user_id(full_name)")
       .eq("course_id", course.id)
       .order("created_at", { ascending: false }),
+    createAdminClient().from("mercadopago_accounts").select("teacher_id").eq("teacher_id", viewer.id).maybeSingle(),
   ]);
 
   const now = await requestNow();
@@ -64,6 +66,15 @@ export default async function StudioCoursePage({ params }: PageProps<"/estudio/[
           </Link>
         }
       />
+
+      {course.price_cents > 0 && !payout ? (
+        <Notice tone="error">
+          Este curso é pago, mas você ainda não conectou o Mercado Pago para receber as vendas.{" "}
+          <Link href="/recebimentos" className="font-medium underline">
+            Conectar em Recebimentos
+          </Link>
+        </Notice>
+      ) : null}
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0">

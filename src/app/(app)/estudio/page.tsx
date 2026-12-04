@@ -74,7 +74,7 @@ export default async function StudioPage() {
                         {c.scheduled ? ` · ${c.scheduled} agendado${c.scheduled === 1 ? "" : "s"}` : ""} ·{" "}
                         {c.price_cents === 0
                           ? "Grátis"
-                          : `${formatPrice(c.price_cents, c.currency)}${c.billing === "monthly" ? "/mês" : ""}`}
+                          : `${formatPrice(c.price_cents, c.currency)}`}
                       </p>
                     </div>
                     <div className="shrink-0 text-left sm:text-right">

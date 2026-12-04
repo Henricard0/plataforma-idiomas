@@ -74,7 +74,7 @@ export default async function HomePage({ searchParams }: PageProps<"/inicio">) {
       episodeCount,
       newThisWeek: c.recent[0]?.count ?? 0,
       priceLabel:
-        c.price_cents === 0 ? "Grátis" : `${formatPrice(c.price_cents, c.currency)}${c.billing === "monthly" ? "/mês" : ""}`,
+        c.price_cents === 0 ? "Grátis" : `${formatPrice(c.price_cents, c.currency)}`,
       hasAccess: c.teacher_id === viewer.id || c.price_cents === 0 || enrolled.has(c.id),
     };
     return { ...c, card, watched: watchedByCourse.get(c.id) ?? 0, episodeCount };

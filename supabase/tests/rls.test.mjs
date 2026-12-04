@@ -26,7 +26,7 @@ alter default privileges in schema public grant all on sequences to anon, authen
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 `
 await db.exec(stubs)
-for (const f of ['0001_init.sql', '0002_harden_functions.sql', '0003_materials_policy_performance.sql', '0004_categories_and_teacher_features.sql', '0005_course_covers.sql', '0006_public_catalog.sql', '0007_materials_update_policy.sql']) {
+for (const f of ['0001_init.sql', '0002_harden_functions.sql', '0003_materials_policy_performance.sql', '0004_categories_and_teacher_features.sql', '0005_course_covers.sql', '0006_public_catalog.sql', '0007_materials_update_policy.sql', '0008_mercadopago_billing.sql']) {
   await db.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'))
 }
 console.log('migration applied OK')
@@ -149,6 +149,23 @@ await expectError('S1 (non-member) cannot comment', S1, `insert into post_commen
 await expectRows('teacher (moderator) deletes post', T, `delete from posts where id='${post.rows[0].id}' returning id`, 1)
 await expectRows('S2 marks DM read: no rows (not member)', S2, `update conversation_members set last_read_at=now() where conversation_id='${dm.rows[0].id}' returning *`, 0)
 await expectError('cannot change membership user', S1, `update conversation_members set user_id='${S2}' where conversation_id='${dm.rows[0].id}'`)
+
+// Cobrança (Mercado Pago)
+await db.exec(`insert into mercadopago_accounts (teacher_id, mp_user_id, access_token, refresh_token, expires_at) values ('${T}', '123', 'APP_USR-secreto', 'TG-refresh', now() + interval '180 days')`)
+await expectError('teacher cannot read MP tokens', T, `select access_token from mercadopago_accounts`)
+await expectError('student cannot read MP tokens', S1, `select * from mercadopago_accounts`)
+await expectError('teacher cannot write MP tokens directly', T, `insert into mercadopago_accounts (teacher_id, mp_user_id, access_token, expires_at) values ('${T}', '9', 'x', now())`)
+await db.exec(`insert into sales (mp_payment_id, course_id, teacher_id, student_id, course_title, value_cents, mp_fee_cents, platform_cents, teacher_cents) values ('1001', '${courseId}', '${T}', '${S2}', 'Inglês semanal', 4900, 244, 1715, 2941)`)
+await expectRows('teacher sees own sales', T, `select * from sales`, 1)
+await expectRows('student cannot see sales', S2, `select * from sales`, 0)
+await expectError('teacher cannot forge a sale', T, `insert into sales (mp_payment_id, course_title, value_cents, teacher_cents) values ('x', 'x', 1, 1)`)
+await expectError('student cannot self-enroll via mercadopago', S1, `insert into enrollments (user_id,course_id,status,provider) values ('${S1}','${courseId}','active','mercadopago')`)
+await db.exec(`insert into enrollments (user_id,course_id,status,provider,paid_until) values ('${S1}','${courseId}','active','mercadopago', now() - interval '1 day')`)
+await expectRows('expired month loses access', S1, `select 1 where has_course_access('${courseId}')`, 0)
+await db.exec(`update enrollments set paid_until = now() + interval '20 days' where user_id='${S1}' and course_id='${courseId}'`)
+await expectRows('paid month has access', S1, `select 1 where has_course_access('${courseId}')`, 1)
+await db.exec(`delete from enrollments where user_id='${S1}' and provider='mercadopago'`)
+await expectError('course cannot be monthly (lifetime access)', T, `insert into courses (teacher_id,slug,title,category,price_cents,billing) values ('${T}','mensal-x','X','en',100,'monthly')`)
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL PASSED')
 process.exit(failures ? 1 : 0)
