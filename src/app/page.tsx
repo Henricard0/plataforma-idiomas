@@ -182,6 +182,7 @@ async function Showcase() {
     coverUrl: courseCoverUrl(c.cover_path, c.category),
     teacherName: c.teacher_name,
     episodeCount: c.episode_count,
+    spaceSlug: c.space_slug ?? null,
   }));
   return <CourseShowcase courses={courses} />;
 }

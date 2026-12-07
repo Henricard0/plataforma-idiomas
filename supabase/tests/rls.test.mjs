@@ -26,7 +26,7 @@ alter default privileges in schema public grant all on sequences to anon, authen
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 `
 await db.exec(stubs)
-for (const f of ['0001_init.sql', '0002_harden_functions.sql', '0003_materials_policy_performance.sql', '0004_categories_and_teacher_features.sql', '0005_course_covers.sql', '0006_public_catalog.sql', '0007_materials_update_policy.sql', '0008_mercadopago_billing.sql', '0009_spaces.sql']) {
+for (const f of ['0001_init.sql', '0002_harden_functions.sql', '0003_materials_policy_performance.sql', '0004_categories_and_teacher_features.sql', '0005_course_covers.sql', '0006_public_catalog.sql', '0007_materials_update_policy.sql', '0008_mercadopago_billing.sql', '0009_spaces.sql', '0010_catalog_space_slug.sql']) {
   await db.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'))
 }
 console.log('migration applied OK')
@@ -180,6 +180,7 @@ await expectOk('teacher publishes space', T, `update spaces set published = true
 await expectRows('published space visible', S2, `select * from spaces`, 1)
 const page = await expectRows('public page lists published courses', S2, `select jsonb_array_length(space_page('PROFA-ANA')->'courses') as n`, 1)
 if (page.rows[0].n !== 1) { failures++; console.log(`FAIL space_page course count (got ${page.rows[0].n})`) }
+await expectRows('catalog shows space slug', S2, `select * from catalog_courses(10) where space_slug = 'profa-ana'`, 1)
 await db.exec(`reset role; set role anon;`)
 const anonRows = await db.query(`select slug from spaces`); await db.exec('reset role')
 console.log(`${anonRows.rows.length === 1 ? 'PASS' : 'FAIL'} anon reads published space`); if (anonRows.rows.length !== 1) failures++

@@ -14,6 +14,8 @@ export type ShowcaseCourse = {
   coverUrl: string;
   teacherName: string;
   episodeCount: number;
+  /** Espaço do professor: o nome dele vira link para a página. */
+  spaceSlug: string | null;
 };
 
 /** Grade de cursos da página inicial, com filtro por área. */
@@ -47,10 +49,8 @@ export function CourseShowcase({ courses }: { courses: ShowcaseCourse[] }) {
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {visible.map((c) => (
           <li key={c.slug}>
-            <Link
-              href={`/cursos/${c.slug}`}
-              className="group card flex h-full flex-col overflow-hidden transition-colors hover:border-accent/60"
-            >
+            {/* O card inteiro abre o curso (link "esticado"); o nome do professor abre o espaço dele. */}
+            <div className="group card relative flex h-full flex-col overflow-hidden transition-colors hover:border-accent/60">
               <div className="relative aspect-video overflow-hidden bg-black">
                 {/* eslint-disable-next-line @next/next/no-img-element -- capa do storage ou foto padrão */}
                 <img
@@ -66,8 +66,21 @@ export function CourseShowcase({ courses }: { courses: ShowcaseCourse[] }) {
                 </span>
               </div>
               <div className="flex flex-1 flex-col p-5">
-                <h3 className="font-display text-lg leading-snug font-semibold">{c.title}</h3>
-                <p className="mt-1 text-sm text-muted">com {c.teacherName}</p>
+                <h3 className="font-display text-lg leading-snug font-semibold">
+                  <Link href={`/cursos/${c.slug}`} className="after:absolute after:inset-0 after:content-['']">
+                    {c.title}
+                  </Link>
+                </h3>
+                <p className="mt-1 text-sm text-muted">
+                  com{" "}
+                  {c.spaceSlug ? (
+                    <Link href={`/${c.spaceSlug}`} className="relative z-10 font-medium text-accent-fg hover:underline">
+                      {c.teacherName}
+                    </Link>
+                  ) : (
+                    c.teacherName
+                  )}
+                </p>
                 {c.description ? <p className="mt-3 line-clamp-2 text-sm text-muted">{c.description}</p> : null}
                 <div className="mt-auto flex items-end justify-between gap-2 pt-5">
                   <span className="text-sm text-muted">
@@ -76,7 +89,7 @@ export function CourseShowcase({ courses }: { courses: ShowcaseCourse[] }) {
                   <span className="text-sm font-semibold text-accent-fg">{c.priceLabel}</span>
                 </div>
               </div>
-            </Link>
+            </div>
           </li>
         ))}
       </ul>

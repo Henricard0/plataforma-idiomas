@@ -15,6 +15,8 @@ export type CatalogCourse = {
   cover_path: string | null;
   teacher_name: string;
   episode_count: number;
+  /** Endereço do espaço publicado do professor, se ele tiver um. */
+  space_slug: string | null;
 };
 
 /**

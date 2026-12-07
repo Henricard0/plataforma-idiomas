@@ -9,6 +9,8 @@ import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
 import { Badge, Notice, PageHeader } from "@/components/ui";
 import { ArrowLeftIcon, CheckIcon, LockIcon, PlayIcon } from "@/components/icons";
 import { BuyForm } from "./buy-form";
+import { brandStyle, toSpaceBrand } from "@/lib/space-brand";
+import { SpaceBrandBar } from "@/components/space/space-brand-bar";
 
 const WEEK = 7 * 86_400_000;
 
@@ -27,7 +29,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
     .maybeSingle();
   if (!course) notFound();
 
-  const [{ data: episodes }, { data: enrollment }, { data: hasAccess }, { data: progress }] = await Promise.all([
+  const [{ data: episodes }, { data: enrollment }, { data: hasAccess }, { data: progress }, { data: spaceRow }] = await Promise.all([
     supabase
       .from("episodes")
       .select("id, title, description, duration_sec, is_free_preview, release_at, video_path")
@@ -41,8 +43,11 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
       .maybeSingle(),
     supabase.rpc("has_course_access", { p_course: course.id }),
     supabase.from("episode_progress").select("episode_id").eq("user_id", viewer.id),
+    // Espaço publicado do professor: a página do curso usa o logo e as cores dele.
+    supabase.from("spaces").select("slug, name, logo_path, theme").eq("owner_id", course.teacher_id).eq("published", true).maybeSingle(),
   ]);
 
+  const brand = toSpaceBrand(spaceRow);
   const isOwner = course.teacher_id === viewer.id;
   const teacher = one(course.teacher as unknown as { full_name: string } | null);
   const watched = new Set((progress ?? []).map((p) => p.episode_id as string));
@@ -55,10 +60,11 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
     course.price_cents === 0 ? "Grátis" : formatPrice(course.price_cents, course.currency);
 
   return (
-    <>
+    <div style={brand ? brandStyle(brand.theme) : undefined}>
       <Link href="/cursos" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
         <ArrowLeftIcon size={15} /> Cursos gravados
       </Link>
+      {brand ? <SpaceBrandBar brand={brand} /> : null}
 
       {compra === "sucesso" && !hasAccess ? (
         <Notice tone="success">
@@ -104,7 +110,20 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
                 {course.level ? <Badge>{course.level}</Badge> : null}
               </span>
             }
-            description={teacher ? `com ${teacher.full_name}` : undefined}
+            description={
+              teacher ? (
+                <>
+                  com{" "}
+                  {brand ? (
+                    <Link href={`/${brand.slug}`} className="font-medium text-accent-fg hover:underline">
+                      {teacher.full_name}
+                    </Link>
+                  ) : (
+                    teacher.full_name
+                  )}
+                </>
+              ) : undefined
+            }
           />
           {course.description ? (
             <p className="-mt-4 mb-8 max-w-2xl text-[15px] leading-relaxed whitespace-pre-wrap text-ink/85">
@@ -210,6 +229,6 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
           </div>
         </aside>
       </div>
-    </>
+    </div>
   );
 }

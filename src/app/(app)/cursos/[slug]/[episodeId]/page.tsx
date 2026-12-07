@@ -7,16 +7,18 @@ import { formatDate } from "@/lib/format";
 import { SubmitButton } from "@/components/form-controls";
 import { ArrowLeftIcon, CheckIcon, LockIcon } from "@/components/icons";
 import { toggleEpisodeWatched } from "../../actions";
+import { brandStyle, toSpaceBrand } from "@/lib/space-brand";
+import { SpaceBrandBar } from "@/components/space/space-brand-bar";
 
 export default async function EpisodePage({ params }: PageProps<"/cursos/[slug]/[episodeId]">) {
   const { slug, episodeId } = await params;
   const viewer = await requireViewer();
   const supabase = await createClient();
 
-  const { data: course } = await supabase.from("courses").select("id, slug, title").eq("slug", slug).maybeSingle();
+  const { data: course } = await supabase.from("courses").select("id, slug, title, teacher_id").eq("slug", slug).maybeSingle();
   if (!course) notFound();
 
-  const [{ data: episodes }, { data: hasAccess }, { data: progress }] = await Promise.all([
+  const [{ data: episodes }, { data: hasAccess }, { data: progress }, { data: spaceRow }] = await Promise.all([
     supabase
       .from("episodes")
       .select("id, title, description, video_path, is_free_preview, release_at")
@@ -25,7 +27,9 @@ export default async function EpisodePage({ params }: PageProps<"/cursos/[slug]/
       .order("release_at", { ascending: true }),
     supabase.rpc("has_course_access", { p_course: course.id }),
     supabase.from("episode_progress").select("episode_id").eq("user_id", viewer.id),
+    supabase.from("spaces").select("slug, name, logo_path, theme").eq("owner_id", course.teacher_id).eq("published", true).maybeSingle(),
   ]);
+  const brand = toSpaceBrand(spaceRow);
 
   const list = episodes ?? [];
   const index = list.findIndex((e) => e.id === episodeId);
@@ -45,7 +49,8 @@ export default async function EpisodePage({ params }: PageProps<"/cursos/[slug]/
   const path = `/cursos/${course.slug}/${episode.id}`;
 
   return (
-    <>
+    <div style={brand ? brandStyle(brand.theme) : undefined}>
+      {brand ? <SpaceBrandBar brand={brand} /> : null}
       <Link href={`/cursos/${course.slug}`} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
         <ArrowLeftIcon size={15} /> {course.title}
       </Link>
@@ -140,6 +145,6 @@ export default async function EpisodePage({ params }: PageProps<"/cursos/[slug]/
           </ol>
         </aside>
       </div>
-    </>
+    </div>
   );
 }
