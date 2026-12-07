@@ -1,11 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { isSupabaseConfigured, supabasePublishableKey, supabaseUrl } from "@/lib/env";
+import { RESERVED_SLUGS, SLUG_PATTERN } from "@/lib/spaces";
 
 const PUBLIC_PATHS = ["/", "/entrar", "/cadastro", "/auth"];
 const AUTH_PAGES = ["/entrar", "/cadastro"];
 
+/** Página pública de um espaço: um nível só (/edc), fora dos endereços da plataforma. */
+function isSpacePath(pathname: string) {
+  const slug = pathname.slice(1).toLowerCase();
+  return SLUG_PATTERN.test(slug) && !RESERVED_SLUGS.has(slug);
+}
+
 function isPublic(pathname: string) {
+  if (isSpacePath(pathname)) return true;
   return PUBLIC_PATHS.some((p) => (p === "/" ? pathname === "/" : pathname === p || pathname.startsWith(`${p}/`)));
 }
 

@@ -26,7 +26,7 @@ alter default privileges in schema public grant all on sequences to anon, authen
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 `
 await db.exec(stubs)
-for (const f of ['0001_init.sql', '0002_harden_functions.sql', '0003_materials_policy_performance.sql', '0004_categories_and_teacher_features.sql', '0005_course_covers.sql', '0006_public_catalog.sql', '0007_materials_update_policy.sql', '0008_mercadopago_billing.sql']) {
+for (const f of ['0001_init.sql', '0002_harden_functions.sql', '0003_materials_policy_performance.sql', '0004_categories_and_teacher_features.sql', '0005_course_covers.sql', '0006_public_catalog.sql', '0007_materials_update_policy.sql', '0008_mercadopago_billing.sql', '0009_spaces.sql']) {
   await db.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'))
 }
 console.log('migration applied OK')
@@ -166,6 +166,23 @@ await db.exec(`update enrollments set paid_until = now() + interval '20 days' wh
 await expectRows('paid month has access', S1, `select 1 where has_course_access('${courseId}')`, 1)
 await db.exec(`delete from enrollments where user_id='${S1}' and provider='mercadopago'`)
 await expectError('course cannot be monthly (lifetime access)', T, `insert into courses (teacher_id,slug,title,category,price_cents,billing) values ('${T}','mensal-x','X','en',100,'monthly')`)
+
+// Espaços personalizados
+await expectError('student cannot create a space', S1, `insert into spaces (owner_id, slug, name) values ('${S1}', 'aluno-x', 'X')`)
+await expectError('teacher cannot create space for someone else', T, `insert into spaces (owner_id, slug, name) values ('${S2}', 'outro', 'X')`)
+await expectError('invalid slug rejected', T, `insert into spaces (owner_id, slug, name) values ('${T}', 'Com Espaço', 'X')`)
+await expectOk('teacher creates draft space', T, `insert into spaces (owner_id, slug, name, blocks) values ('${T}', 'profa-ana', 'Profa Ana', '[]')`)
+await expectError('one space per teacher', T, `insert into spaces (owner_id, slug, name) values ('${T}', 'segundo', 'X')`)
+await expectRows('draft hidden from students', S1, `select * from spaces`, 0)
+await expectRows('draft hidden from public page', S1, `select space_page('profa-ana') as p where space_page('profa-ana') is not null`, 0)
+await expectRows('student cannot edit space', S1, `update spaces set name='hack' returning id`, 0)
+await expectOk('teacher publishes space', T, `update spaces set published = true where owner_id='${T}'`)
+await expectRows('published space visible', S2, `select * from spaces`, 1)
+const page = await expectRows('public page lists published courses', S2, `select jsonb_array_length(space_page('PROFA-ANA')->'courses') as n`, 1)
+if (page.rows[0].n !== 1) { failures++; console.log(`FAIL space_page course count (got ${page.rows[0].n})`) }
+await db.exec(`reset role; set role anon;`)
+const anonRows = await db.query(`select slug from spaces`); await db.exec('reset role')
+console.log(`${anonRows.rows.length === 1 ? 'PASS' : 'FAIL'} anon reads published space`); if (anonRows.rows.length !== 1) failures++
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL PASSED')
 process.exit(failures ? 1 : 0)

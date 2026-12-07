@@ -16,6 +16,7 @@ import {
   LogoutIcon,
   MenuIcon,
   PanelLeftIcon,
+  PaletteIcon,
   SettingsIcon,
   PlayIcon,
   RadioIcon,
@@ -41,6 +42,7 @@ const mainItems: Item[] = [
 const teacherItems: Item[] = [
   { href: "/alunos", label: "Meus alunos", icon: UsersIcon },
   { href: "/estudio", label: "Estúdio de cursos", icon: LayersIcon, feature: "recorded_courses" },
+  { href: "/estudio/espaco", label: "Meu espaço", icon: PaletteIcon },
   { href: "/recebimentos", label: "Recebimentos", icon: WalletIcon, feature: "recorded_courses" },
 ];
 
@@ -69,7 +71,10 @@ export function SidebarNav({
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const matches = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const allHrefs = [...main, ...teacher].map((i) => i.href);
+  // Item ativo: o mais específico (ex.: "Meu espaço" em /estudio/espaco, não "Estúdio de cursos").
+  const isActive = (href: string) => matches(href) && !allHrefs.some((h) => h.length > href.length && h.startsWith(href) && matches(h));
 
   function toggleCollapsed() {
     const next = !collapsed;
