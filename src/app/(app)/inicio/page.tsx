@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireViewer } from "@/lib/auth";
+import { actsAsOwner, effectiveCourseAccess, requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
 import { one } from "@/lib/queries";
@@ -75,7 +75,7 @@ export default async function HomePage({ searchParams }: PageProps<"/inicio">) {
       newThisWeek: c.recent[0]?.count ?? 0,
       priceLabel:
         c.price_cents === 0 ? "Grátis" : `${formatPrice(c.price_cents, c.currency)}`,
-      hasAccess: c.teacher_id === viewer.id || c.price_cents === 0 || enrolled.has(c.id),
+      hasAccess: effectiveCourseAccess(viewer, c.teacher_id, c.teacher_id === viewer.id) || c.price_cents === 0 || enrolled.has(c.id),
     };
     return { ...c, card, watched: watchedByCourse.get(c.id) ?? 0, episodeCount };
   });
@@ -133,8 +133,8 @@ export default async function HomePage({ searchParams }: PageProps<"/inicio">) {
 
   const featured = courses.find((c) => c.card.newThisWeek > 0) ?? courses[0];
   const continueWatching = courses
-    .filter((c) => c.card.hasAccess && c.teacher_id !== viewer.id && c.episodeCount > 0)
-    .filter((c) => c.watched > 0 || enrolled.has(c.id))
+    .filter((c) => c.card.hasAccess && !actsAsOwner(viewer, c.teacher_id) && c.episodeCount > 0)
+    .filter((c) => c.watched > 0 || enrolled.has(c.id) || (viewer.studentPreview === "com-acesso" && c.teacher_id === viewer.id))
     .filter((c) => c.watched < c.episodeCount)
     .map((c) => ({ ...c.card, progress: Math.min(1, c.watched / c.episodeCount) }));
   const fresh = courses.filter((c) => c.card.newThisWeek > 0).map((c) => c.card);

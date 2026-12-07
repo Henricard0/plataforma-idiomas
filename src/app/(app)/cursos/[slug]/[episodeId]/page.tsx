@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { requireViewer } from "@/lib/auth";
+import { effectiveCourseAccess, requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
 import { formatDate } from "@/lib/format";
@@ -18,7 +18,7 @@ export default async function EpisodePage({ params }: PageProps<"/cursos/[slug]/
   const { data: course } = await supabase.from("courses").select("id, slug, title, teacher_id").eq("slug", slug).maybeSingle();
   if (!course) notFound();
 
-  const [{ data: episodes }, { data: hasAccess }, { data: progress }, { data: spaceRow }] = await Promise.all([
+  const [{ data: episodes }, { data: realAccess }, { data: progress }, { data: spaceRow }] = await Promise.all([
     supabase
       .from("episodes")
       .select("id, title, description, video_path, is_free_preview, release_at")
@@ -30,6 +30,7 @@ export default async function EpisodePage({ params }: PageProps<"/cursos/[slug]/
     supabase.from("spaces").select("slug, name, logo_path, theme").eq("owner_id", course.teacher_id).eq("published", true).maybeSingle(),
   ]);
   const brand = toSpaceBrand(spaceRow);
+  const hasAccess = effectiveCourseAccess(viewer, course.teacher_id, Boolean(realAccess));
 
   const list = episodes ?? [];
   const index = list.findIndex((e) => e.id === episodeId);

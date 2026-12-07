@@ -1,10 +1,19 @@
 import "server-only";
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ALL_FEATURES, FEATURES, type FeatureKey } from "@/lib/config";
 
 export type Role = "student" | "teacher" | "admin";
+
+/**
+ * "Ver como aluno": o professor navega pela plataforma como um aluno.
+ * - "sem-compra": como um aluno que ainda não comprou os cursos dele;
+ * - "com-acesso": como um aluno que já comprou (pode assistir aos episódios).
+ */
+export type StudentPreview = "sem-compra" | "com-acesso";
+export const STUDENT_PREVIEW_COOKIE = "ver_como_aluno";
 
 export type Viewer = {
   id: string;
@@ -14,6 +23,10 @@ export type Viewer = {
   isTeacher: boolean;
   /** Funcionalidades que o professor ativou (vazio para alunos). */
   enabledFeatures: FeatureKey[];
+  /** É professor de verdade (mesmo quando está na visão de aluno). */
+  actualIsTeacher: boolean;
+  /** Visão de aluno ligada (só professores). Nela, isTeacher fica falso e o site se comporta como para um aluno. */
+  studentPreview: StudentPreview | null;
 };
 
 function toFeatures(value: unknown): FeatureKey[] {
@@ -36,14 +49,20 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 
   const email = typeof claims.email === "string" ? claims.email : "";
   const role = (profile?.role ?? "student") as Role;
-  const isTeacher = role === "teacher" || role === "admin";
+  const actualIsTeacher = role === "teacher" || role === "admin";
+  const cookieValue = (await cookies()).get(STUDENT_PREVIEW_COOKIE)?.value;
+  const studentPreview: StudentPreview | null =
+    actualIsTeacher && (cookieValue === "sem-compra" || cookieValue === "com-acesso") ? cookieValue : null;
+  const isTeacher = actualIsTeacher && !studentPreview;
   return {
     id: claims.sub,
     email,
     fullName: profile?.full_name || email,
-    role,
+    role: studentPreview ? "student" : role,
     isTeacher,
     enabledFeatures: isTeacher ? toFeatures(profile?.enabled_features) : [],
+    actualIsTeacher,
+    studentPreview,
   };
 });
 
@@ -82,4 +101,18 @@ export async function requireFeature(feature: FeatureKey) {
     throw new Error(`Ative "${label}" em Configurações para usar esta função.`);
   }
   return viewer;
+}
+
+/** O usuário é o professor dono disto e não está na visão de aluno. */
+export function actsAsOwner(viewer: Viewer, teacherId: string | null | undefined) {
+  return !viewer.studentPreview && viewer.id === teacherId;
+}
+
+/**
+ * Acesso a um curso levando em conta a visão de aluno: nos cursos do próprio professor,
+ * "sem-compra" tira o acesso e "com-acesso" dá acesso como se o aluno tivesse comprado.
+ */
+export function effectiveCourseAccess(viewer: Viewer, teacherId: string | null | undefined, realAccess: boolean) {
+  if (viewer.studentPreview && viewer.id === teacherId) return viewer.studentPreview === "com-acesso";
+  return realAccess;
 }

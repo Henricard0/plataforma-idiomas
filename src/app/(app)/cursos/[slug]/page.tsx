@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireViewer } from "@/lib/auth";
+import { actsAsOwner, effectiveCourseAccess, requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
 import { one } from "@/lib/queries";
@@ -29,7 +29,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
     .maybeSingle();
   if (!course) notFound();
 
-  const [{ data: episodes }, { data: enrollment }, { data: hasAccess }, { data: progress }, { data: spaceRow }] = await Promise.all([
+  const [{ data: episodes }, { data: enrollment }, { data: realAccess }, { data: progress }, { data: spaceRow }] = await Promise.all([
     supabase
       .from("episodes")
       .select("id, title, description, duration_sec, is_free_preview, release_at, video_path")
@@ -48,7 +48,10 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   ]);
 
   const brand = toSpaceBrand(spaceRow);
-  const isOwner = course.teacher_id === viewer.id;
+  const isOwner = actsAsOwner(viewer, course.teacher_id);
+  const hasAccess = effectiveCourseAccess(viewer, course.teacher_id, Boolean(realAccess));
+  /** Professor olhando o próprio curso na visão de aluno: compra desativada. */
+  const previewOwnCourse = Boolean(viewer.studentPreview) && course.teacher_id === viewer.id;
   const teacher = one(course.teacher as unknown as { full_name: string } | null);
   const watched = new Set((progress ?? []).map((p) => p.episode_id as string));
   const now = await requestNow();
@@ -84,6 +87,9 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
             Continuar o pagamento
           </a>
         </Notice>
+      ) : null}
+      {previewOwnCourse && !course.published ? (
+        <Notice>Este curso ainda é um rascunho: os alunos de verdade ainda não conseguem vê-lo.</Notice>
       ) : null}
       {isOwner && !course.published ? (
         <Notice>
@@ -210,7 +216,16 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
                     Pagamento único com acesso vitalício a todos os episódios, inclusive os que ainda vão sair.
                   </p>
                 </div>
-                <BuyForm courseId={course.id} label="Comprar o curso" />
+                {previewOwnCourse ? (
+                  <>
+                    <button type="button" className="btn btn-primary w-full" disabled>
+                      Comprar o curso
+                    </button>
+                    <p className="text-xs text-muted">Na visão de aluno a compra fica desativada para o seu próprio curso.</p>
+                  </>
+                ) : (
+                  <BuyForm courseId={course.id} label="Comprar o curso" />
+                )}
                 <p className="text-xs text-muted">Pix, cartão ou boleto. Pagamento seguro pelo Mercado Pago.</p>
               </>
             )}

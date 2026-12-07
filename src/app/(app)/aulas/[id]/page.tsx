@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireViewer } from "@/lib/auth";
+import { actsAsOwner, requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
 import { getRoster, one, type Person } from "@/lib/queries";
@@ -33,7 +33,7 @@ export default async function ClassPage({ params }: PageProps<"/aulas/[id]">) {
   const students = (cls.class_students ?? [])
     .map((r) => one(r.student as unknown as Person | null))
     .filter((p): p is Person => Boolean(p));
-  const isOwner = cls.teacher_id === viewer.id;
+  const isOwner = actsAsOwner(viewer, cls.teacher_id);
 
   // Materiais e lista de alunos são independentes: busca os dois ao mesmo tempo.
   const [{ data: materialRows }, roster] = await Promise.all([

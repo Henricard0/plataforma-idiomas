@@ -9,6 +9,7 @@ import {
   CalendarIcon,
   ChatIcon,
   CloseIcon,
+  EyeIcon,
   FileIcon,
   GlobeIcon,
   HomeIcon,
@@ -25,6 +26,7 @@ import {
   WalletIcon,
 } from "@/components/icons";
 import { signOut } from "../(auth)/actions";
+import { setStudentPreview } from "./student-preview-actions";
 
 type Item = { href: string; label: string; icon: ComponentType<{ size?: number }>; feature?: FeatureKey };
 
@@ -56,11 +58,17 @@ const settingsItem: Item = { href: "/configuracoes", label: "Configurações", i
 export function SidebarNav({
   name,
   isTeacher,
+  canPreviewAsStudent,
+  previewingAsStudent,
   features,
   initialCollapsed,
 }: {
   name: string;
   isTeacher: boolean;
+  /** Professor fora da visão de aluno: mostra o botão "Ver como aluno". */
+  canPreviewAsStudent: boolean;
+  /** Professor navegando na visão de aluno. */
+  previewingAsStudent: boolean;
   /** Funcionalidades ativas: o menu mostra só os itens delas. */
   features: FeatureKey[];
   initialCollapsed: boolean;
@@ -142,8 +150,9 @@ export function SidebarNav({
                   <NavList items={teacher} isActive={isActive} collapsed={false} onNavigate={() => setDrawerOpen(false)} />
                 </>
               ) : null}
+              {canPreviewAsStudent ? <PreviewButton path={pathname} collapsed={false} /> : null}
             </nav>
-            <UserFooter name={name} isTeacher={isTeacher} collapsed={false} />
+            <UserFooter name={name} isTeacher={isTeacher} previewing={previewingAsStudent} collapsed={false} />
           </div>
         </div>
       ) : null}
@@ -178,8 +187,9 @@ export function SidebarNav({
               <NavList items={teacher} isActive={isActive} collapsed={collapsed} />
             </>
           ) : null}
+          {canPreviewAsStudent ? <PreviewButton path={pathname} collapsed={collapsed} /> : null}
         </nav>
-        <UserFooter name={name} isTeacher={isTeacher} collapsed={collapsed} />
+        <UserFooter name={name} isTeacher={isTeacher} previewing={previewingAsStudent} collapsed={collapsed} />
       </aside>
     </>
   );
@@ -229,7 +239,17 @@ function NavList({
   );
 }
 
-function UserFooter({ name, isTeacher, collapsed }: { name: string; isTeacher: boolean; collapsed: boolean }) {
+function UserFooter({
+  name,
+  isTeacher,
+  previewing,
+  collapsed,
+}: {
+  name: string;
+  isTeacher: boolean;
+  previewing: boolean;
+  collapsed: boolean;
+}) {
   return (
     <div
       className={`flex border-t border-line py-4 ${collapsed ? "flex-col items-center gap-2 px-2" : "items-center gap-3 px-4"}`}
@@ -238,7 +258,7 @@ function UserFooter({ name, isTeacher, collapsed }: { name: string; isTeacher: b
       {collapsed ? null : (
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{name}</p>
-          <p className="text-xs text-muted">{isTeacher ? "Professor(a)" : "Aluno(a)"}</p>
+          <p className="text-xs text-muted">{previewing ? "Professor(a) · visão de aluno" : isTeacher ? "Professor(a)" : "Aluno(a)"}</p>
         </div>
       )}
       <form action={signOut}>
@@ -247,5 +267,26 @@ function UserFooter({ name, isTeacher, collapsed }: { name: string; isTeacher: b
         </button>
       </form>
     </div>
+  );
+}
+
+/** Liga a visão de aluno: o professor passa a ver a plataforma como um aluno vê. */
+function PreviewButton({ path, collapsed }: { path: string; collapsed: boolean }) {
+  return (
+    <form action={setStudentPreview} className="mt-1">
+      <input type="hidden" name="path" value={path} />
+      <button
+        type="submit"
+        name="mode"
+        value="sem-compra"
+        title={collapsed ? "Ver como aluno" : undefined}
+        className={`flex h-10 w-full items-center gap-3 rounded-lg text-sm text-ink/80 transition-colors hover:bg-white/5 hover:text-ink ${
+          collapsed ? "justify-center px-0" : "px-3"
+        }`}
+      >
+        <EyeIcon size={18} />
+        <span className={collapsed ? "sr-only" : "truncate"}>Ver como aluno</span>
+      </button>
+    </form>
   );
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireViewer } from "@/lib/auth";
+import { actsAsOwner, effectiveCourseAccess, requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
 import { one } from "@/lib/queries";
@@ -58,12 +58,12 @@ export default async function CoursesPage() {
       episodeCount: c.released[0]?.count ?? 0,
       newThisWeek: c.recent[0]?.count ?? 0,
       hasAccess:
-        c.teacher_id === viewer.id || c.price_cents === 0 || statusByCourse.get(c.id) === "active",
+        effectiveCourseAccess(viewer, c.teacher_id, c.teacher_id === viewer.id) || c.price_cents === 0 || statusByCourse.get(c.id) === "active",
     };
   });
 
-  const mine = courses.filter((c) => c.hasAccess && c.teacher_id !== viewer.id);
-  const others = courses.filter((c) => !c.hasAccess || c.teacher_id === viewer.id);
+  const mine = courses.filter((c) => c.hasAccess && !actsAsOwner(viewer, c.teacher_id));
+  const others = courses.filter((c) => !c.hasAccess || actsAsOwner(viewer, c.teacher_id));
 
   return (
     <>
