@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { FEATURES, type FeatureKey } from "@/lib/config";
-import { saveFeatures, saveProfile, type SettingsState } from "./actions";
+import { changePassword, saveFeatures, saveProfile, type SettingsState } from "./actions";
 
 export function FeaturesForm({ enabled }: { enabled: FeatureKey[] }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveFeatures, {});
@@ -67,6 +67,41 @@ export function ProfileForm({ fullName, bio }: { fullName: string; bio: string }
       {state.message ? <p className="text-sm text-accent-fg">{state.message}</p> : null}
       <button type="submit" className="btn btn-secondary" disabled={pending}>
         {pending ? "Salvando…" : "Salvar perfil"}
+      </button>
+    </form>
+  );
+}
+
+export function PasswordForm({ login }: { login: string }) {
+  const [state, action, pending] = useActionState<SettingsState, FormData>(changePassword, {});
+  return (
+    <form action={action} className="space-y-4">
+      <p className="text-sm text-muted">
+        Você entra com <b className="text-ink">{login}</b>.
+      </p>
+      <input type="text" name="username" autoComplete="username" value={login} readOnly hidden />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="label" htmlFor="new-password">
+            Nova senha
+          </label>
+          <input id="new-password" name="password" type="password" autoComplete="new-password" minLength={8} required className="input" />
+        </div>
+        <div>
+          <label className="label" htmlFor="confirm-password">
+            Repita a nova senha
+          </label>
+          <input id="confirm-password" name="confirm" type="password" autoComplete="new-password" minLength={8} required className="input" />
+        </div>
+      </div>
+      {state.error ? (
+        <p className="text-sm text-danger" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+      {state.message ? <p className="text-sm text-accent-fg">{state.message}</p> : null}
+      <button type="submit" className="btn btn-secondary" disabled={pending}>
+        {pending ? "Trocando…" : "Trocar senha"}
       </button>
     </form>
   );

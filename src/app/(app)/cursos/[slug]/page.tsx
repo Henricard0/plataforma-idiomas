@@ -122,7 +122,9 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
       <Link href={startHref} className="sp-btn sp-btn-lg">
         <PlayIcon size={18} /> {startLabel}
       </Link>
-    ) : null
+    ) : (
+      <span className="sp-ci-by">{course.price_cents === 0 ? "Curso gratuito · " : ""}As aulas em vídeo chegam em breve.</span>
+    )
   ) : (
     <>
       <span className="sp-ci-price">{priceLabel}</span>
@@ -192,7 +194,15 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
           href: canWatch && e.video_path ? `/cursos/${course.slug}/${e.id}` : null,
           locked: !canWatch,
           done: watched.has(e.id),
-          badge: !isReleased ? "Agendado" : e.is_free_preview && !hasAccess ? "Grátis" : isNew ? "Novo" : null,
+          badge: !isReleased
+            ? "Agendado"
+            : canWatch && !e.video_path
+              ? "Em breve"
+              : e.is_free_preview && !hasAccess
+                ? "Grátis"
+                : isNew
+                  ? "Novo"
+                  : null,
         };
       })}
     />

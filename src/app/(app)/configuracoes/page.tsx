@@ -1,7 +1,8 @@
 import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader, Section } from "@/components/ui";
-import { FeaturesForm, ProfileForm } from "./settings-forms";
+import { FeaturesForm, PasswordForm, ProfileForm } from "./settings-forms";
+import { isUsernameAccount, USERNAME_EMAIL_DOMAIN } from "@/lib/usernames";
 
 export const metadata = { title: "Configurações" };
 
@@ -27,6 +28,11 @@ export default async function SettingsPage() {
       ) : null}
       <Section title="Perfil">
         <ProfileForm fullName={profile?.full_name ?? viewer.fullName} bio={profile?.bio ?? ""} />
+      </Section>
+      <Section title="Senha">
+        <PasswordForm
+          login={isUsernameAccount(viewer.email) ? viewer.email.replace(`@${USERNAME_EMAIL_DOMAIN}`, "") : viewer.email}
+        />
       </Section>
     </div>
   );

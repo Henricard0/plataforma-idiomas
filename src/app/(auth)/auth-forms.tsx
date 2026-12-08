@@ -34,9 +34,9 @@ export function LoginForm() {
       <input type="hidden" name="next" value={params.get("next") ?? "/inicio"} />
       <div>
         <label className="label" htmlFor="email">
-          E-mail
+          E-mail ou usuário
         </label>
-        <input id="email" name="email" type="email" autoComplete="email" required className="input" />
+        <input id="email" name="email" type="text" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required className="input" />
       </div>
       <div>
         <label className="label" htmlFor="password">

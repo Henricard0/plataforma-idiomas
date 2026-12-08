@@ -34,3 +34,21 @@ export async function saveProfile(_prev: SettingsState, formData: FormData): Pro
   revalidatePath("/", "layout");
   return { message: "Perfil salvo." };
 }
+
+/** Troca de senha de quem está logado (contas sem e-mail não têm "esqueci a senha"). */
+export async function changePassword(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
+  await requireViewer();
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (password.length < 8) return { error: "A senha precisa ter pelo menos 8 caracteres." };
+  if (password !== confirm) return { error: "As duas senhas não são iguais." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    if (error.code === "same_password") return { error: "A nova senha precisa ser diferente da atual." };
+    if (error.code === "weak_password") return { error: "Senha fraca. Use letras e números, com pelo menos 8 caracteres." };
+    return { error: "Não foi possível trocar a senha agora. Tente de novo." };
+  }
+  return { message: "Senha alterada." };
+}
