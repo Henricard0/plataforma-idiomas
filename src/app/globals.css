@@ -27,6 +27,19 @@ body {
   color: var(--color-ink);
 }
 
+/* Fundo da plataforma: foto genérica bem apagada, para dar profundidade sem atrapalhar a leitura. */
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at top, transparent 0%, var(--color-paper) 75%),
+    url("/img/leitura.jpg") center / cover no-repeat;
+  opacity: 0.12;
+  filter: grayscale(0.4) blur(1px);
+}
+
 @layer components {
   .btn {
     @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-fg disabled:cursor-not-allowed disabled:opacity-60;

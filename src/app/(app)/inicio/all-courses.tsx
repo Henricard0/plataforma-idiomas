@@ -31,7 +31,7 @@ export function AllCourses({ courses }: { courses: (CourseCardData & { category:
           ))}
         </div>
       ) : null}
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <ul className="grid gap-5 grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))]">
         {visible.map((c) => (
           <li key={c.slug}>
             <CourseCard course={c} />

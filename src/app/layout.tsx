@@ -22,7 +22,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${geistSans.variable} ${fraunces.variable} h-full antialiased`}>
-      <body className="min-h-full font-sans">{children}</body>
+      <body className="min-h-full font-sans">
+        {/* Imagem de fundo bem suave, atrás de tudo (some sob os cartões e as páginas de curso). */}
+        <div aria-hidden="true" className="app-backdrop" />
+        {children}
+      </body>
     </html>
   );
 }

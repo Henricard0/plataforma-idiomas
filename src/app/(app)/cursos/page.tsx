@@ -119,7 +119,7 @@ function CourseGrid({
   })[];
 }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-5 grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))]">
       {courses.map((c) => (
         <li key={c.id}>
           <Link

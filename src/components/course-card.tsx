@@ -67,18 +67,22 @@ export function CourseCard({ course, className = "" }: { course: CourseCardData;
   );
 }
 
-/** Fileira de cursos que rola para o lado, como em serviços de streaming. */
+/**
+ * Fileira de cursos que rola para o lado, como em serviços de streaming.
+ * Os cards se ajustam à largura disponível (não ao tamanho da tela): sempre cabem cards inteiros,
+ * com o menu aberto ou recolhido, no celular ou no computador.
+ */
 export function CourseRow({ title, courses, action }: { title: string; courses: CourseCardData[]; action?: React.ReactNode }) {
   if (courses.length === 0) return null;
   return (
-    <section className="mb-10">
+    <section className="@container mb-10">
       <div className="mb-3 flex items-end justify-between gap-4">
         <h2 className="text-lg font-semibold">{title}</h2>
         {action}
       </div>
-      <ul className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:thin]">
+      <ul className="grid snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-4 overflow-x-auto pb-3 [scrollbar-width:thin] @lg:auto-cols-[calc((100%-1rem)/2)] @3xl:auto-cols-[calc((100%-2rem)/3)] @5xl:auto-cols-[calc((100%-3rem)/4)]">
         {courses.map((c) => (
-          <li key={c.slug} className="w-64 shrink-0 snap-start sm:w-72">
+          <li key={c.slug} className="min-w-0 snap-start">
             <CourseCard course={c} />
           </li>
         ))}
