@@ -256,7 +256,6 @@
 .sp-cobrand .sp-logo img { height: 42px; }
 .sp-plus { font-size: 20px; font-weight: 300; color: var(--sp-muted); line-height: 1; }
 .sp-trilhar { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-fraunces), Georgia, serif; font-size: 20px; font-weight: 600; color: var(--sp-ink); white-space: nowrap; }
-.sp-trilhar i { width: 10px; height: 10px; border-radius: 3px; background: #c8375b; }
 .sp-trilhar:hover { opacity: .75; }
 
 /* assistindo: modo cinema */

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentType } from "react";
 import { APP_NAME, type FeatureKey } from "@/lib/config";
+import { Logo } from "@/components/brand";
 import { Avatar } from "@/components/ui";
 import {
   CalendarIcon,
@@ -145,8 +146,8 @@ export function SidebarNav({
         >
           <MenuIcon size={20} />
         </button>
-        <Link href="/inicio" className="flex-1 font-display text-lg font-semibold">
-          {APP_NAME}
+        <Link href="/inicio" className="flex-1 font-display text-lg font-semibold" aria-label={APP_NAME}>
+          <Logo size={26} />
         </Link>
         <Avatar name={name} size={32} />
       </header>
@@ -161,7 +162,7 @@ export function SidebarNav({
           />
           <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-surface shadow-xl">
             <div className="flex h-14 items-center justify-between border-b border-line px-4">
-              <span className="font-display text-lg font-semibold">{APP_NAME}</span>
+              <Logo size={26} className="font-display text-lg font-semibold" />
               <button
                 type="button"
                 className="btn btn-ghost size-9 px-0"
@@ -198,8 +199,8 @@ export function SidebarNav({
       >
         <div className={`flex h-16 items-center ${collapsed ? "justify-center" : "justify-between px-5"}`}>
           {collapsed ? null : (
-            <Link href="/inicio" className="truncate font-display text-xl font-semibold">
-              {APP_NAME}
+            <Link href="/inicio" className="truncate font-display text-xl font-semibold" aria-label={APP_NAME}>
+              <Logo />
             </Link>
           )}
           <button

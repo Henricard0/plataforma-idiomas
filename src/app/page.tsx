@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { APP_NAME, categoryLabel, courseCoverUrl } from "@/lib/config";
+import { categoryLabel, courseCoverUrl } from "@/lib/config";
+import { Logo } from "@/components/brand";
 import { getPublicCatalog } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { CourseShowcase, type ShowcaseCourse } from "./course-showcase";
@@ -54,7 +55,7 @@ export default function Home() {
       {/* Topo sobre a imagem */}
       <header className="absolute inset-x-0 top-0 z-20">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-8">
-          <span className="font-display text-xl font-semibold text-white sm:text-2xl">{APP_NAME}</span>
+          <Logo size={32} className="font-display text-xl font-semibold text-white sm:text-2xl" />
           <nav className="flex items-center gap-1 sm:gap-2">
             <Link href="/entrar" className="btn btn-ghost text-white hover:bg-white/10">
               Entrar
@@ -156,7 +157,7 @@ export default function Home() {
 
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-8 text-sm text-muted sm:flex-row sm:justify-between sm:px-8">
-          <span>{APP_NAME}</span>
+          <Logo size={20} />
           <span>Fotos: StockSnap (CC0)</span>
         </div>
       </footer>

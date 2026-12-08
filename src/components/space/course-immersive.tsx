@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { categoryLabel, courseCoverUrl } from "@/lib/config";
 import { logoUrl } from "@/lib/spaces";
+import { LogoMark } from "@/components/brand";
 import type { CourseBrand } from "@/lib/space-brand";
 import { ArrowLeftIcon, CheckIcon, LockIcon, PlayIcon } from "@/components/icons";
 import { spaceClass, spaceVars } from "./space-view";
@@ -33,7 +34,7 @@ export function CourseTopBar({ brand, exitHref, exitLabel }: { brand: CourseBran
             +
           </span>
           <Link href="/" className="sp-trilhar" aria-label="Em colaboração com a Trilhar">
-            <i aria-hidden="true" />
+            <LogoMark size={22} />
             Trilhar
           </Link>
         </div>
