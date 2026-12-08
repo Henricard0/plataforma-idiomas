@@ -32,8 +32,20 @@ const ANCHORS: Partial<Record<SpaceBlock["type"], { id: string; label: string }>
   contact: { id: "contato", label: "Contato" },
 };
 
-/** Página pública de um espaço. Usada no site e na prévia do editor. */
-export function SpaceView({ space, courses }: { space: SpaceViewData; courses: SpaceCourse[] }) {
+/**
+ * Espaço de um professor, dentro da Trilhar (menu e topo da plataforma ficam em volta).
+ * Usado na página do espaço, na página de um curso do espaço (children) e na prévia do editor.
+ */
+export function SpaceView({
+  space,
+  courses,
+  children,
+}: {
+  space: SpaceViewData;
+  courses: SpaceCourse[];
+  /** Conteúdo no lugar dos blocos (ex.: a página de um curso), mantendo o topo do espaço. */
+  children?: ReactNode;
+}) {
   const t = space.theme;
   const style = {
     "--sp-primary": t.primary,
@@ -51,60 +63,56 @@ export function SpaceView({ space, courses }: { space: SpaceViewData; courses: S
   const visible = space.blocks.filter((b) => b.on);
   const nav = visible.flatMap((b) => (ANCHORS[b.type] ? [ANCHORS[b.type]!] : []));
   const logo = space.logoPreview ?? logoUrl(space.logoPath);
+  const home = `/${space.slug}`;
+  /** Na página do espaço as âncoras são da própria página; dentro de um curso, voltam ao espaço. */
+  const anchorBase = children ? home : "";
   const firstAnchor = visible.find((b) => b.type === "courses") ? "#cursos" : nav[0] ? `#${nav[0].id}` : null;
 
   return (
     <div className={`sp ${SPACE_FONT_VARS} ${SERIF_FONTS.includes(t.font) ? "sp-serif" : ""}`} style={style}>
-      <div className="sp-bar">
-        <div className="sp-wrap">
-          <Link href="/">
-            <i /> Espaço na <b>{APP_NAME}</b>
-          </Link>
-        </div>
-      </div>
-
       <header className="sp-header">
         <div className="sp-wrap">
-          <a href="#topo" className="sp-logo" aria-label={space.name}>
+          <Link href={home} className="sp-logo" aria-label={space.name}>
             {/* eslint-disable-next-line @next/next/no-img-element -- logo enviado pelo professor */}
             {logo ? <img src={logo} alt={space.name} /> : <span>{space.name}</span>}
-          </a>
+          </Link>
           {nav.length ? (
             <nav>
               {nav.map((n) => (
-                <a key={n.id} href={`#${n.id}`}>
+                <Link key={n.id} href={`${anchorBase}#${n.id}`}>
                   {n.label}
-                </a>
+                </Link>
               ))}
             </nav>
           ) : null}
           {firstAnchor ? (
-            <a className="sp-btn" href={firstAnchor}>
+            <Link className="sp-btn" href={`${anchorBase}${firstAnchor}`}>
               {firstAnchor === "#cursos" ? "Ver cursos" : "Saiba mais"}
-            </a>
+            </Link>
           ) : null}
         </div>
       </header>
 
       <main id="topo">
-        {visible.length === 0 ? (
+        {children ?? null}
+        {!children && visible.length === 0 ? (
           <section className="sp-blk">
             <div className="sp-wrap">
               <p className="sp-sub">Ative pelo menos um bloco para montar a página.</p>
             </div>
           </section>
         ) : null}
-        {visible.map((b, i) => (
-          <Block key={b.id} block={b} courses={courses} index={i} />
-        ))}
+        {children
+          ? null
+          : visible.map((b, i) => <Block key={b.id} block={b} courses={courses} index={i} spaceSlug={space.slug} />)}
       </main>
 
       <footer className="sp-foot">
         <div className="sp-wrap">
           <span>© {space.name}</span>
-          <Link href="/">
-            Espaço criado na <b>{APP_NAME}</b>
-          </Link>
+          <span>
+            Na <b>{APP_NAME}</b>
+          </span>
         </div>
       </footer>
     </div>
@@ -153,7 +161,17 @@ function Shapes() {
   );
 }
 
-function Block({ block: b, courses, index }: { block: SpaceBlock; courses: SpaceCourse[]; index: number }) {
+function Block({
+  block: b,
+  courses,
+  index,
+  spaceSlug,
+}: {
+  block: SpaceBlock;
+  courses: SpaceCourse[];
+  index: number;
+  spaceSlug: string;
+}) {
   const anchor = ANCHORS[b.type]?.id;
   // Fundo alternado (branco / cinza claro) para separar as seções; planos e vídeo já têm caixa própria.
   const soft = index % 2 === 1 && b.type !== "plans" && b.type !== "video";
@@ -221,7 +239,7 @@ function Block({ block: b, courses, index }: { block: SpaceBlock; courses: Space
           ) : (
             <div className="sp-courses">
               {courses.map((c, i) => (
-                <Link key={c.slug} className="sp-course" href={`/cursos/${c.slug}`}>
+                <Link key={c.slug} className="sp-course" href={`/${spaceSlug}/${c.slug}`}>
                   {c.cover_path ? (
                     <div className="sp-cover">
                       {/* eslint-disable-next-line @next/next/no-img-element -- capa do storage */}

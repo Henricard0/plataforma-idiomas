@@ -6,10 +6,14 @@ import { RESERVED_SLUGS, SLUG_PATTERN } from "@/lib/spaces";
 const PUBLIC_PATHS = ["/", "/entrar", "/cadastro", "/auth"];
 const AUTH_PAGES = ["/entrar", "/cadastro"];
 
-/** Página pública de um espaço: um nível só (/edc), fora dos endereços da plataforma. */
+/**
+ * Páginas abertas de um espaço: o espaço (/edc) e os cursos dele (/edc/nome-do-curso),
+ * fora dos endereços da plataforma.
+ */
 function isSpacePath(pathname: string) {
-  const slug = pathname.slice(1).toLowerCase();
-  return SLUG_PATTERN.test(slug) && !RESERVED_SLUGS.has(slug);
+  const [slug, course, ...rest] = pathname.slice(1).toLowerCase().split("/");
+  if (rest.length || !SLUG_PATTERN.test(slug) || RESERVED_SLUGS.has(slug)) return false;
+  return course === undefined || /^[a-z0-9-]{1,120}$/.test(course);
 }
 
 function isPublic(pathname: string) {

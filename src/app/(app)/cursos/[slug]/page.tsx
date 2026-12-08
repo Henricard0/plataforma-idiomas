@@ -16,7 +16,7 @@ const WEEK = 7 * 86_400_000;
 
 export default async function CoursePage({ params, searchParams }: PageProps<"/cursos/[slug]">) {
   const { slug } = await params;
-  const { compra } = await searchParams;
+  const { compra, comprar } = await searchParams;
   const viewer = await requireViewer();
   const supabase = await createClient();
 
@@ -64,11 +64,17 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
 
   return (
     <div style={brand ? brandStyle(brand.theme) : undefined}>
-      <Link href="/cursos" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
-        <ArrowLeftIcon size={15} /> Cursos gravados
+      <Link
+        href={brand ? `/${brand.slug}` : "/cursos"}
+        className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
+      >
+        <ArrowLeftIcon size={15} /> {brand ? brand.name : "Cursos gravados"}
       </Link>
       {brand ? <SpaceBrandBar brand={brand} /> : null}
 
+      {comprar && !compra && !hasAccess && !previewOwnCourse ? (
+        <Notice>Pronto, você já está na sua conta. Agora é só finalizar a compra.</Notice>
+      ) : null}
       {compra === "sucesso" && !hasAccess ? (
         <Notice tone="success">
           Pagamento enviado! Assim que o Mercado Pago aprovar (Pix e cartão levam segundos), os episódios são liberados

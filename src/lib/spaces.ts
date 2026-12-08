@@ -58,6 +58,8 @@ export type SpaceCourse = {
   currency: string;
   cover_path: string | null;
   episode_count: number;
+  /** Episódios já lançados (só na página aberta do curso dentro do espaço). */
+  episodes?: { title: string; duration_sec: number | null; is_free_preview: boolean }[];
 };
 
 // ---------------------------------------------------------------- fontes

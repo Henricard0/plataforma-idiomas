@@ -24,7 +24,7 @@ import {
   type SpaceTheme,
 } from "@/lib/spaces";
 import { SpaceView } from "@/components/space/space-view";
-import { CheckIcon, CloseIcon, ExternalIcon, PlusIcon } from "@/components/icons";
+import { CheckIcon, CloseIcon, PlusIcon } from "@/components/icons";
 import { saveSpace } from "./actions";
 
 const MAX_LOGO = 2 * 1024 * 1024;
@@ -325,8 +325,8 @@ export function SpaceEditor({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {publicUrl && space.published && !dirty ? (
-              <a href={publicUrl} target="_blank" rel="noopener" className="btn btn-ghost btn-sm">
-                Ver página <ExternalIcon size={14} />
+              <a href={publicUrl} className="btn btn-ghost btn-sm">
+                Ver página →
               </a>
             ) : null}
             {space.published ? (

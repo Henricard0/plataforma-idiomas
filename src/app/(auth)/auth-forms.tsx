@@ -5,6 +5,11 @@ import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { signIn, signUp, type AuthState } from "./actions";
 
+/** Mantém o destino (?next=) ao trocar entre "Entrar" e "Criar conta". */
+function withNext(path: string, next: string | null) {
+  return next ? `${path}?next=${encodeURIComponent(next)}` : path;
+}
+
 export function LoginForm() {
   const params = useSearchParams();
   const [state, action, pending] = useActionState<AuthState, FormData>(signIn, {});
@@ -44,7 +49,7 @@ export function LoginForm() {
       </button>
       <p className="text-center text-sm text-muted">
         Ainda não tem conta?{" "}
-        <Link href="/cadastro" className="font-medium text-accent-fg hover:underline">
+        <Link href={withNext("/cadastro", params.get("next"))} className="font-medium text-accent-fg hover:underline">
           Criar conta
         </Link>
       </p>
@@ -53,6 +58,8 @@ export function LoginForm() {
 }
 
 export function SignupForm() {
+  const params = useSearchParams();
+  const next = params.get("next");
   const [state, action, pending] = useActionState<AuthState, FormData>(signUp, {});
 
   if (state.message) {
@@ -71,8 +78,13 @@ export function SignupForm() {
     <form action={action} className="space-y-4">
       <div>
         <h1 className="text-xl font-semibold">Criar conta</h1>
-        <p className="mt-1 text-sm text-muted">Leva menos de um minuto.</p>
+        <p className="mt-1 text-sm text-muted">
+          {next?.startsWith("/cursos/")
+            ? "Leva menos de um minuto. Depois você volta direto para o curso para finalizar a compra."
+            : "Leva menos de um minuto."}
+        </p>
       </div>
+      <input type="hidden" name="next" value={next ?? "/inicio"} />
       {state.error ? (
         <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-danger" role="alert">
           {state.error}
@@ -110,7 +122,7 @@ export function SignupForm() {
       </button>
       <p className="text-center text-sm text-muted">
         Já tem conta?{" "}
-        <Link href="/entrar" className="font-medium text-accent-fg hover:underline">
+        <Link href={withNext("/entrar", next)} className="font-medium text-accent-fg hover:underline">
           Entrar
         </Link>
       </p>

@@ -32,6 +32,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   if (!fullName || !email) return { error: "Preencha nome e e-mail." };
   if (password.length < 8) return { error: "A senha precisa ter pelo menos 8 caracteres." };
 
+  const next = safePath(formData.get("next"));
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? (await headers()).get("origin") ?? "";
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -39,7 +40,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     password,
     options: {
       data: { full_name: fullName },
-      emailRedirectTo: `${origin}/auth/confirm?next=/inicio`,
+      emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next)}`,
     },
   });
 
@@ -49,7 +50,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   }
 
   // Com confirmação de e-mail desligada, o Supabase já devolve a sessão.
-  if (data.session) redirect("/inicio");
+  if (data.session) redirect(next);
 
   return { message: `Enviamos um link de confirmação para ${email}. Abra o e-mail para ativar sua conta.` };
 }

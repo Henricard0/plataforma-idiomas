@@ -1,0 +1,31 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { APP_NAME } from "@/lib/config";
+
+/** Topo da Trilhar para quem ainda não entrou, nas páginas abertas (espaços dos professores). */
+export function GuestTopBar() {
+  const pathname = usePathname();
+  const next = encodeURIComponent(pathname);
+  return (
+    <header className="border-b border-line bg-surface">
+      <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-8">
+        <Link href="/" className="font-display text-xl font-semibold">
+          {APP_NAME}
+        </Link>
+        <nav className="flex items-center gap-1 sm:gap-2">
+          <Link href="/#cursos" className="btn btn-ghost hidden sm:inline-flex">
+            Explorar cursos
+          </Link>
+          <Link href={`/entrar?next=${next}`} className="btn btn-ghost">
+            Entrar
+          </Link>
+          <Link href={`/cadastro?next=${next}`} className="btn btn-primary">
+            Criar conta
+          </Link>
+        </nav>
+      </div>
+    </header>
+  );
+}
