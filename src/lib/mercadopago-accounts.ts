@@ -43,3 +43,21 @@ export async function teacherAccessToken(admin: Admin, teacherId: string, now: n
   }
   return { token: data.access_token, mpUserId: data.mp_user_id };
 }
+
+/**
+ * Conta Mercado Pago conectada do professor (só o status, nunca os tokens), para exibir nas páginas.
+ * Sem a chave secreta do Supabase no servidor, devolve null em vez de derrubar a página.
+ */
+export async function getPayoutStatus(teacherId: string) {
+  if (!process.env.SUPABASE_SECRET_KEY) {
+    console.error("[recebimentos] SUPABASE_SECRET_KEY não configurada: não dá para ler a conta Mercado Pago.");
+    return null;
+  }
+  const { data, error } = await createAdminClient()
+    .from("mercadopago_accounts")
+    .select("mp_user_id, connected_at, live_mode")
+    .eq("teacher_id", teacherId)
+    .maybeSingle();
+  if (error) console.error("[recebimentos] erro ao ler a conta Mercado Pago:", error.message);
+  return data ?? null;
+}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireTeacher } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getPayoutStatus } from "@/lib/mercadopago-accounts";
 import { requestNow } from "@/lib/time";
 import { one } from "@/lib/queries";
 import { formatDateTime } from "@/lib/format";
@@ -35,7 +35,7 @@ export default async function StudioCoursePage({ params }: PageProps<"/estudio/[
     .maybeSingle();
   if (!course) notFound();
 
-  const [{ data: episodes }, { data: enrollments }, { data: payout }] = await Promise.all([
+  const [{ data: episodes }, { data: enrollments }, payout] = await Promise.all([
     supabase
       .from("episodes")
       .select("id, title, description, release_at, is_free_preview, duration_sec, video_path")
@@ -46,7 +46,7 @@ export default async function StudioCoursePage({ params }: PageProps<"/estudio/[
       .select("id, status, provider, created_at, student:profiles!user_id(full_name)")
       .eq("course_id", course.id)
       .order("created_at", { ascending: false }),
-    createAdminClient().from("mercadopago_accounts").select("teacher_id").eq("teacher_id", viewer.id).maybeSingle(),
+    getPayoutStatus(viewer.id),
   ]);
 
   const now = await requestNow();

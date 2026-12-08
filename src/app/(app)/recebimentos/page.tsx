@@ -1,6 +1,6 @@
 import { requireTeacher } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getPayoutStatus } from "@/lib/mercadopago-accounts";
 import { requestNow } from "@/lib/time";
 import { PLATFORM_FEE_PERCENT } from "@/lib/config";
 import { formatDate, formatPrice } from "@/lib/format";
@@ -21,13 +21,9 @@ export default async function PayoutsPage({ searchParams }: PageProps<"/recebime
   const { mp } = await searchParams;
   const viewer = await requireTeacher();
   const supabase = await createClient();
-  const [{ data: account }, { data: sales }] = await Promise.all([
+  const [account, { data: sales }] = await Promise.all([
     // Os tokens ficam só no servidor; aqui lemos apenas se está conectado.
-    createAdminClient()
-      .from("mercadopago_accounts")
-      .select("mp_user_id, connected_at, live_mode")
-      .eq("teacher_id", viewer.id)
-      .maybeSingle(),
+    getPayoutStatus(viewer.id),
     supabase
       .from("sales")
       .select("id, course_title, payment_method, value_cents, mp_fee_cents, platform_cents, teacher_cents, status, paid_at")
