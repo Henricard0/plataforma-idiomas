@@ -20,15 +20,25 @@ export function CourseTopBar({ brand, exitHref, exitLabel }: { brand: CourseBran
   return (
     <header className="sp-header">
       <div className="sp-wrap">
-        {brand.spaceSlug ? (
-          <Link href={`/${brand.spaceSlug}`} className="sp-logo" aria-label={`Espaço de ${brand.name}`}>
-            {mark}
+        {/* Marca dupla: quem dá o curso + Trilhar (a plataforma continua presente, discreta). */}
+        <div className="sp-cobrand">
+          {brand.spaceSlug ? (
+            <Link href={`/${brand.spaceSlug}`} className="sp-logo" aria-label={`Espaço de ${brand.name}`}>
+              {mark}
+            </Link>
+          ) : (
+            <span className="sp-logo">{mark}</span>
+          )}
+          <span className="sp-plus" aria-hidden="true">
+            +
+          </span>
+          <Link href="/" className="sp-trilhar" aria-label="Em colaboração com a Trilhar">
+            <i aria-hidden="true" />
+            Trilhar
           </Link>
-        ) : (
-          <span className="sp-logo">{mark}</span>
-        )}
-        <Link href={exitHref} className="sp-exit">
-          <ArrowLeftIcon size={15} /> {exitLabel}
+        </div>
+        <Link href={exitHref} className="sp-exit" aria-label={exitLabel}>
+          <ArrowLeftIcon size={15} /> <span>{exitLabel}</span>
         </Link>
       </div>
     </header>

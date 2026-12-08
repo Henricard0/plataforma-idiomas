@@ -252,6 +252,13 @@
 .sp-progress { height: 8px; border-radius: 999px; background: var(--sp-soft); overflow: hidden; margin: 6px 0 4px; }
 .sp-progress i { display: block; height: 100%; background: var(--sp-button); }
 
+.sp-cobrand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.sp-cobrand .sp-logo img { height: 42px; }
+.sp-plus { font-size: 20px; font-weight: 300; color: var(--sp-muted); line-height: 1; }
+.sp-trilhar { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-fraunces), Georgia, serif; font-size: 20px; font-weight: 600; color: var(--sp-ink); white-space: nowrap; }
+.sp-trilhar i { width: 10px; height: 10px; border-radius: 3px; background: #c8375b; }
+.sp-trilhar:hover { opacity: .75; }
+
 /* assistindo: modo cinema */
 .sp-cine { background: #0b0c10; color: #f3f4f6; padding: 28px 0 36px; }
 .sp-cine .sp-back { color: #a5a7b2; }
@@ -276,5 +283,10 @@
   .sp-ci-cta form { min-width: 0; width: 100%; }
   .sp-cine-head { flex-direction: column; }
   .sp-cine-head h1 { font-size: 24px; }
-  .sp-exit { padding: 7px 10px; font-size: 13px; }
+  .sp-exit { padding: 8px 10px; font-size: 13px; }
+  .sp-exit span { display: none; }
+  .sp-cobrand { gap: 10px; }
+  .sp-cobrand .sp-logo img { height: 34px; max-width: 120px; }
+  .sp-cobrand .sp-logo span { font-size: 18px; }
+  .sp-trilhar { font-size: 17px; }
 }
