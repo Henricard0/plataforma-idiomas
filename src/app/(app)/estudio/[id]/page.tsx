@@ -62,7 +62,7 @@ export default async function StudioCoursePage({ params }: PageProps<"/estudio/[
         eyebrow={<Badge tone={course.published ? "accent" : "neutral"}>{course.published ? "Publicado" : "Rascunho"}</Badge>}
         actions={
           <Link href={`/cursos/${course.slug}`} className="btn btn-secondary">
-            Ver como aluno
+            Ver página do curso
           </Link>
         }
       />

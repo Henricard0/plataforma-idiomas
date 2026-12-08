@@ -67,7 +67,7 @@ export function CourseShowcase({ courses }: { courses: ShowcaseCourse[] }) {
               </div>
               <div className="flex flex-1 flex-col p-5">
                 <h3 className="font-display text-lg leading-snug font-semibold">
-                  <Link href={`/cursos/${c.slug}`} className="after:absolute after:inset-0 after:content-['']">
+                  <Link href={c.spaceSlug ? `/${c.spaceSlug}/${c.slug}` : `/cursos/${c.slug}`} className="after:absolute after:inset-0 after:content-['']">
                     {c.title}
                   </Link>
                 </h3>
