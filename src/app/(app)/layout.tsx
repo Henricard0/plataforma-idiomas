@@ -14,7 +14,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <Suspense fallback={null}>
           <AppPreviewBar />
         </Suspense>
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 md:py-10">
+        {/* Páginas de curso (imersão) ocupam a tela toda, sem as margens da plataforma. */}
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 md:py-10 has-[.sp-immersive]:max-w-none has-[.sp-immersive]:p-0">
           <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
         </div>
       </main>

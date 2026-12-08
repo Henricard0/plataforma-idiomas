@@ -32,6 +32,26 @@ const ANCHORS: Partial<Record<SpaceBlock["type"], { id: string; label: string }>
   contact: { id: "contato", label: "Contato" },
 };
 
+/** Variáveis de cor, fonte e cantos do tema, para tudo que fica dentro de .sp. */
+export function spaceVars(t: SpaceTheme): CSSProperties {
+  return {
+    "--sp-primary": t.primary,
+    "--sp-on-primary": readableOn(t.primary),
+    "--sp-accent": t.accent,
+    "--sp-on-accent": readableOn(t.accent),
+    "--sp-accent-text": accentOn("#ffffff", t.accent),
+    "--sp-accent-on-primary": accentOn(t.primary, t.accent),
+    "--sp-button": t.button,
+    "--sp-on-button": readableOn(t.button),
+    "--sp-font": FONT_STACKS[t.font],
+    "--sp-radius": `${t.radius}px`,
+  } as CSSProperties;
+}
+
+export function spaceClass(t: SpaceTheme, extra = "") {
+  return `sp ${SPACE_FONT_VARS} ${SERIF_FONTS.includes(t.font) ? "sp-serif" : ""} ${extra}`.trim();
+}
+
 /**
  * Espaço de um professor, dentro da Trilhar (menu e topo da plataforma ficam em volta).
  * Usado na página do espaço, na página de um curso do espaço (children) e na prévia do editor.
@@ -47,18 +67,7 @@ export function SpaceView({
   children?: ReactNode;
 }) {
   const t = space.theme;
-  const style = {
-    "--sp-primary": t.primary,
-    "--sp-on-primary": readableOn(t.primary),
-    "--sp-accent": t.accent,
-    "--sp-on-accent": readableOn(t.accent),
-    "--sp-accent-text": accentOn("#ffffff", t.accent),
-    "--sp-accent-on-primary": accentOn(t.primary, t.accent),
-    "--sp-button": t.button,
-    "--sp-on-button": readableOn(t.button),
-    "--sp-font": FONT_STACKS[t.font],
-    "--sp-radius": `${t.radius}px`,
-  } as CSSProperties;
+  const style = spaceVars(t);
 
   const visible = space.blocks.filter((b) => b.on);
   const nav = visible.flatMap((b) => (ANCHORS[b.type] ? [ANCHORS[b.type]!] : []));
@@ -69,7 +78,7 @@ export function SpaceView({
   const firstAnchor = visible.find((b) => b.type === "courses") ? "#cursos" : nav[0] ? `#${nav[0].id}` : null;
 
   return (
-    <div className={`sp ${SPACE_FONT_VARS} ${SERIF_FONTS.includes(t.font) ? "sp-serif" : ""}`} style={style}>
+    <div className={spaceClass(t)} style={style}>
       <header className="sp-header">
         <div className="sp-wrap">
           <Link href={home} className="sp-logo" aria-label={space.name}>

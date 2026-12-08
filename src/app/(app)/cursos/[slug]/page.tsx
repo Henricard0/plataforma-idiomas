@@ -4,13 +4,11 @@ import { actsAsOwner, effectiveCourseAccess, requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestNow } from "@/lib/time";
 import { one } from "@/lib/queries";
-import { categoryLabel, courseCoverUrl } from "@/lib/config";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
-import { Badge, Notice, PageHeader } from "@/components/ui";
-import { ArrowLeftIcon, CheckIcon, LockIcon, PlayIcon } from "@/components/icons";
+import { PlayIcon } from "@/components/icons";
 import { BuyForm } from "./buy-form";
-import { brandStyle, toSpaceBrand } from "@/lib/space-brand";
-import { SpaceBrandBar } from "@/components/space/space-brand-bar";
+import { toCourseBrand, toSpaceBrand } from "@/lib/space-brand";
+import { CourseImmersive, SpNote } from "@/components/space/course-immersive";
 
 const WEEK = 7 * 86_400_000;
 
@@ -62,194 +60,158 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const priceLabel =
     course.price_cents === 0 ? "Grátis" : formatPrice(course.price_cents, course.currency);
 
-  return (
-    <div style={brand ? brandStyle(brand.theme) : undefined}>
-      <Link
-        href={brand ? `/${brand.slug}` : "/cursos"}
-        className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
-      >
-        <ArrowLeftIcon size={15} /> {brand ? brand.name : "Cursos gravados"}
-      </Link>
-      {brand ? <SpaceBrandBar brand={brand} /> : null}
+  const courseBrand = toCourseBrand(brand, teacher?.full_name ?? null);
+  const progressPct = released.length ? Math.round((released.filter((e) => watched.has(e.id)).length / released.length) * 100) : 0;
+  const startHref = nextUp?.video_path ? `/cursos/${course.slug}/${nextUp.id}` : null;
+  const startLabel = watched.size > 0 ? "Continuar assistindo" : "Começar a assistir";
 
+  const buyButton = previewOwnCourse ? (
+    <button type="button" className="sp-btn sp-btn-lg sp-btn-block" disabled>
+      Comprar o curso
+    </button>
+  ) : (
+    <BuyForm courseId={course.id} label="Comprar o curso" buttonClassName="sp-btn sp-btn-lg sp-btn-block" />
+  );
+
+  const notices = (
+    <>
       {comprar && !compra && !hasAccess && !previewOwnCourse ? (
-        <Notice>Pronto, você já está na sua conta. Agora é só finalizar a compra.</Notice>
+        <SpNote>Pronto, você já está na sua conta. Agora é só finalizar a compra.</SpNote>
       ) : null}
       {compra === "sucesso" && !hasAccess ? (
-        <Notice tone="success">
+        <SpNote>
           Pagamento enviado! Assim que o Mercado Pago aprovar (Pix e cartão levam segundos), os episódios são liberados
           aqui automaticamente. Atualize a página em instantes.
-        </Notice>
+        </SpNote>
       ) : null}
-      {compra === "sucesso" && hasAccess ? <Notice tone="success">Tudo certo! O curso está liberado para você.</Notice> : null}
+      {compra === "sucesso" && hasAccess ? <SpNote>Tudo certo! O curso está liberado para você.</SpNote> : null}
       {compra === "pendente" ? (
-        <Notice>Pagamento em processamento. Boleto leva até 3 dias úteis; o curso é liberado assim que for aprovado.</Notice>
+        <SpNote>Pagamento em processamento. Boleto leva até 3 dias úteis; o curso é liberado assim que for aprovado.</SpNote>
       ) : null}
-      {compra === "falhou" ? <Notice tone="error">O pagamento não foi concluído. Nada foi cobrado; você pode tentar de novo.</Notice> : null}
+      {compra === "falhou" ? (
+        <SpNote tone="error">O pagamento não foi concluído. Nada foi cobrado; você pode tentar de novo.</SpNote>
+      ) : null}
       {enrollment?.status === "pending" && !hasAccess && enrollment.checkout_url && !compra ? (
-        <Notice>
-          Você começou uma compra deste curso.{" "}
-          <a href={enrollment.checkout_url} className="font-medium text-accent-fg hover:underline">
-            Continuar o pagamento
-          </a>
-        </Notice>
+        <SpNote>
+          Você começou uma compra deste curso. <a href={enrollment.checkout_url}>Continuar o pagamento</a>
+        </SpNote>
       ) : null}
-      {previewOwnCourse && !course.published ? (
-        <Notice>Este curso ainda é um rascunho: os alunos de verdade ainda não conseguem vê-lo.</Notice>
+      {previewOwnCourse ? (
+        <SpNote>
+          Visão de aluno: a compra fica desativada para o seu próprio curso.
+          {!course.published ? " Este curso ainda é um rascunho: os alunos de verdade ainda não conseguem vê-lo." : ""}
+        </SpNote>
       ) : null}
       {isOwner && !course.published ? (
-        <Notice>
+        <SpNote>
           Este curso ainda é um rascunho e não aparece para os alunos.{" "}
-          <Link href={`/estudio/${course.id}`} className="font-medium text-accent-fg hover:underline">
-            Publicar no Estúdio
-          </Link>
-        </Notice>
+          <Link href={`/estudio/${course.id}`}>Publicar no Estúdio</Link>
+        </SpNote>
       ) : null}
+    </>
+  );
+  const hasNotices =
+    (comprar && !compra && !hasAccess && !previewOwnCourse) ||
+    Boolean(compra) ||
+    (enrollment?.status === "pending" && !hasAccess && enrollment.checkout_url && !compra) ||
+    previewOwnCourse ||
+    (isOwner && !course.published);
 
-      <div className="relative mb-8 aspect-[3/1] overflow-hidden rounded-xl bg-black sm:aspect-[4/1]">
-        {/* eslint-disable-next-line @next/next/no-img-element -- capa do storage ou foto padrão */}
-        <img src={courseCoverUrl(course.cover_path, course.category)} alt="" className="h-full w-full object-cover opacity-80" />
-        <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/20 to-transparent" />
-      </div>
+  const heroCta = hasAccess ? (
+    startHref ? (
+      <Link href={startHref} className="sp-btn sp-btn-lg">
+        <PlayIcon size={18} /> {startLabel}
+      </Link>
+    ) : null
+  ) : (
+    <>
+      <span className="sp-ci-price">{priceLabel}</span>
+      {buyButton}
+    </>
+  );
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div className="min-w-0">
-          <PageHeader
-            title={course.title}
-            eyebrow={
-              <span className="flex flex-wrap gap-2">
-                <Badge tone="accent">{categoryLabel(course.category)}</Badge>
-                {course.level ? <Badge>{course.level}</Badge> : null}
-              </span>
-            }
-            description={
-              teacher ? (
-                <>
-                  com{" "}
-                  {brand ? (
-                    <Link href={`/${brand.slug}`} className="font-medium text-accent-fg hover:underline">
-                      {teacher.full_name}
-                    </Link>
-                  ) : (
-                    teacher.full_name
-                  )}
-                </>
-              ) : undefined
-            }
-          />
-          {course.description ? (
-            <p className="-mt-4 mb-8 max-w-2xl text-[15px] leading-relaxed whitespace-pre-wrap text-ink/85">
-              {course.description}
-            </p>
-          ) : null}
-
-          <h2 className="mb-3 text-base font-semibold">Episódios</h2>
-          {list.length === 0 ? (
-            <p className="text-sm text-muted">O primeiro episódio sai em breve.</p>
-          ) : (
-            <ol className="divide-y divide-line rounded-xl border border-line bg-surface">
-              {list.map((e, i) => {
-                const isReleased = new Date(e.release_at).getTime() <= now;
-                const canWatch = isReleased && (hasAccess || e.is_free_preview);
-                const isNew = isReleased && now - new Date(e.release_at).getTime() < WEEK;
-                const content = (
-                  <>
-                    <span
-                      className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                        watched.has(e.id) ? "bg-accent text-white" : "bg-paper text-muted"
-                      }`}
-                    >
-                      {watched.has(e.id) ? <CheckIcon size={15} /> : i + 1}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{e.title}</p>
-                      <p className="text-xs text-muted">
-                        {isReleased ? formatDate(e.release_at) : `Agendado para ${formatDateTime(e.release_at)}`}
-                        {e.duration_sec ? ` · ${Math.max(1, Math.round(e.duration_sec / 60))} min` : ""}
-                      </p>
-                    </div>
-                    <span className="flex shrink-0 items-center gap-2">
-                      {isNew ? <Badge tone="warning">Novo</Badge> : null}
-                      {e.is_free_preview && !hasAccess ? <Badge tone="accent">Grátis</Badge> : null}
-                      {!isReleased ? <Badge>Agendado</Badge> : null}
-                      {canWatch ? (
-                        <PlayIcon size={18} className="text-accent-fg" />
-                      ) : (
-                        <LockIcon size={16} className="text-muted" />
-                      )}
-                    </span>
-                  </>
-                );
-                return (
-                  <li key={e.id}>
-                    {canWatch && e.video_path ? (
-                      <Link href={`/cursos/${course.slug}/${e.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-paper">
-                        {content}
-                      </Link>
-                    ) : (
-                      <div className="flex items-center gap-3 px-4 py-3 opacity-80">{content}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-        </div>
-
-        <aside>
-          <div className="card space-y-4 p-5 lg:sticky lg:top-8">
-            {hasAccess ? (
-              <>
-                <p className="text-sm text-muted">
-                  {isOwner ? "Você é o professor deste curso." : "Você tem acesso a todos os episódios."}
-                </p>
-                {nextUp?.video_path ? (
-                  <Link href={`/cursos/${course.slug}/${nextUp.id}`} className="btn btn-primary w-full">
-                    <PlayIcon size={16} /> {watched.size > 0 ? "Continuar assistindo" : "Começar a assistir"}
-                  </Link>
-                ) : null}
-                {isOwner ? (
-                  <Link href={`/estudio/${course.id}`} className="btn btn-secondary w-full">
-                    Editar no Estúdio
-                  </Link>
-                ) : null}
-              </>
-            ) : (
-              <>
-                <div>
-                  <p className="text-2xl font-semibold">{priceLabel}</p>
-                  <p className="mt-1 text-sm text-muted">
-                    Pagamento único com acesso vitalício a todos os episódios, inclusive os que ainda vão sair.
-                  </p>
-                </div>
-                {previewOwnCourse ? (
-                  <>
-                    <button type="button" className="btn btn-primary w-full" disabled>
-                      Comprar o curso
-                    </button>
-                    <p className="text-xs text-muted">Na visão de aluno a compra fica desativada para o seu próprio curso.</p>
-                  </>
-                ) : (
-                  <BuyForm courseId={course.id} label="Comprar o curso" />
-                )}
-                <p className="text-xs text-muted">Pix, cartão ou boleto. Pagamento seguro pelo Mercado Pago.</p>
-              </>
-            )}
-            <dl className="space-y-1.5 border-t border-line pt-4 text-sm">
-              <div className="flex justify-between gap-2">
-                <dt className="text-muted">Episódios</dt>
-                <dd>{released.length}</dd>
-              </div>
-              {latest ? (
-                <div className="flex justify-between gap-2">
-                  <dt className="text-muted">Último lançamento</dt>
-                  <dd>{formatDate(latest.release_at)}</dd>
-                </div>
-              ) : null}
-            </dl>
+  const side = hasAccess ? (
+    <>
+      <p className="sp-side-h">{isOwner ? "Você é o professor deste curso" : "Seu progresso"}</p>
+      {!isOwner ? (
+        <>
+          <div className="sp-progress">
+            <i style={{ width: `${progressPct}%` }} />
           </div>
-        </aside>
+          <p className="sp-cd-note">{progressPct}% dos episódios assistidos</p>
+        </>
+      ) : null}
+      {startHref ? (
+        <Link href={startHref} className="sp-btn sp-btn-block">
+          <PlayIcon size={16} /> {startLabel}
+        </Link>
+      ) : null}
+      {isOwner ? (
+        <Link href={`/estudio/${course.id}`} className="sp-btn sp-btn-ghost sp-btn-block" style={{ marginTop: 10 }}>
+          Editar no Estúdio
+        </Link>
+      ) : null}
+      <SideFacts released={released.length} latest={latest?.release_at} />
+    </>
+  ) : (
+    <>
+      <p className="sp-cd-price">{priceLabel}</p>
+      <p className="sp-cd-note">Pagamento único com acesso vitalício a todos os episódios, inclusive os que ainda vão sair.</p>
+      {buyButton}
+      <p className="sp-cd-small">Pix, cartão ou boleto. Pagamento seguro pelo Mercado Pago.</p>
+      <SideFacts released={released.length} latest={latest?.release_at} />
+    </>
+  );
+
+  return (
+    <CourseImmersive
+      brand={courseBrand}
+      course={{
+        title: course.title,
+        description: course.description,
+        category: course.category,
+        level: course.level,
+        coverPath: course.cover_path,
+      }}
+      teacherName={teacher?.full_name ?? null}
+      exitHref="/cursos"
+      exitLabel="Sair do curso"
+      heroCta={heroCta}
+      side={side}
+      notices={hasNotices ? notices : null}
+      episodes={list.map((e) => {
+        const isReleased = new Date(e.release_at).getTime() <= now;
+        const canWatch = isReleased && (hasAccess || e.is_free_preview);
+        const isNew = isReleased && now - new Date(e.release_at).getTime() < WEEK;
+        return {
+          key: e.id,
+          title: e.title,
+          meta:
+            (isReleased ? formatDate(e.release_at) : `Agendado para ${formatDateTime(e.release_at)}`) +
+            (e.duration_sec ? ` · ${Math.max(1, Math.round(e.duration_sec / 60))} min` : ""),
+          href: canWatch && e.video_path ? `/cursos/${course.slug}/${e.id}` : null,
+          locked: !canWatch,
+          done: watched.has(e.id),
+          badge: !isReleased ? "Agendado" : e.is_free_preview && !hasAccess ? "Grátis" : isNew ? "Novo" : null,
+        };
+      })}
+    />
+  );
+}
+
+function SideFacts({ released, latest }: { released: number; latest?: string }) {
+  return (
+    <dl className="sp-side-dl">
+      <div>
+        <dt>Episódios</dt>
+        <dd>{released}</dd>
       </div>
-    </div>
+      {latest ? (
+        <div>
+          <dt>Último lançamento</dt>
+          <dd>{formatDate(latest)}</dd>
+        </div>
+      ) : null}
+    </dl>
   );
 }

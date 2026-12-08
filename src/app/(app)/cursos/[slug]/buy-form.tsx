@@ -4,7 +4,18 @@ import { useActionState } from "react";
 import { startCheckout, type CheckoutState } from "../actions";
 
 /** Botão que leva o aluno ao pagamento do Mercado Pago. */
-export function BuyForm({ courseId, label, secondary = false }: { courseId: string; label: string; secondary?: boolean }) {
+export function BuyForm({
+  courseId,
+  label,
+  secondary = false,
+  buttonClassName,
+}: {
+  courseId: string;
+  label: string;
+  secondary?: boolean;
+  /** Classes do botão (ex.: botão com a identidade do professor). */
+  buttonClassName?: string;
+}) {
   const [state, action, pending] = useActionState<CheckoutState, FormData>(startCheckout, {});
   return (
     <form action={action} className="space-y-3">
@@ -14,7 +25,7 @@ export function BuyForm({ courseId, label, secondary = false }: { courseId: stri
           {state.error}
         </p>
       ) : null}
-      <button type="submit" className={`btn ${secondary ? "btn-secondary" : "btn-primary"} w-full`} disabled={pending}>
+      <button type="submit" className={buttonClassName ?? `btn ${secondary ? "btn-secondary" : "btn-primary"} w-full`} disabled={pending}>
         {pending ? "Abrindo pagamento…" : label}
       </button>
     </form>

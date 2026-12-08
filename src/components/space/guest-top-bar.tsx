@@ -7,6 +7,8 @@ import { APP_NAME } from "@/lib/config";
 /** Topo da Trilhar para quem ainda não entrou, nas páginas abertas (espaços dos professores). */
 export function GuestTopBar() {
   const pathname = usePathname();
+  // Na página de um curso o visitante fica imerso na identidade do professor (sem o topo da Trilhar).
+  if (pathname.split("/").filter(Boolean).length > 1) return null;
   const next = encodeURIComponent(pathname);
   return (
     <header className="border-b border-line bg-surface">

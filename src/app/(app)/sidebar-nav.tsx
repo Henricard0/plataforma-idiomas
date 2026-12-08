@@ -27,6 +27,14 @@ import {
 } from "@/components/icons";
 import { signOut } from "../(auth)/actions";
 import { setStudentPreview } from "./student-preview-actions";
+import { isImmersivePath } from "@/lib/immersive";
+
+/**
+ * Já houve navegação dentro do site? Se o menu nascer numa página de curso depois de uma navegação
+ * (ex.: vindo do espaço do professor), ele aparece aberto e se fecha com a animação; se a página
+ * de curso foi aberta direto, ele já nasce fechado.
+ */
+let navigatedOnClient = false;
 
 type Item = { href: string; label: string; icon: ComponentType<{ size?: number }>; feature?: FeatureKey };
 
@@ -79,6 +87,23 @@ export function SidebarNav({
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const immersive = isImmersivePath(pathname);
+  const [settled, setSettled] = useState(() => !navigatedOnClient);
+  useEffect(() => {
+    navigatedOnClient = true;
+    if (settled) return;
+    // Dois quadros: o menu aparece aberto e só então fecha, para a transição acontecer.
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setSettled(true));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, [settled]);
+  /** Nas páginas de curso o menu sai de cena (fecha com desfoque) e volta ao sair do curso. */
+  const hidden = immersive && settled;
   const matches = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const allHrefs = [...main, ...teacher].map((i) => i.href);
   // Item ativo: o mais específico (ex.: "Meu espaço" em /estudio/espaco, não "Estúdio de cursos").
@@ -106,7 +131,11 @@ export function SidebarNav({
   return (
     <>
       {/* Celular */}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-surface px-2 md:hidden">
+      <header
+        className={`sticky top-0 z-30 h-14 items-center gap-2 border-b border-line bg-surface px-2 md:hidden ${
+          immersive ? "hidden" : "flex"
+        }`}
+      >
         <button
           type="button"
           className="btn btn-ghost size-10 px-0"
@@ -159,8 +188,12 @@ export function SidebarNav({
 
       {/* Tablet e computador */}
       <aside
-        className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 md:flex ${
-          collapsed ? "w-[72px]" : "w-64"
+        aria-hidden={hidden || undefined}
+        inert={hidden}
+        className={`sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-line bg-surface transition-[width,opacity,filter,translate] duration-500 ease-[cubic-bezier(.2,.7,.2,1)] md:flex motion-reduce:transition-none ${
+          hidden
+            ? `pointer-events-none w-0 -translate-x-6 border-r-0 opacity-0 blur-md ${collapsed ? "[&>*]:w-[72px]" : "[&>*]:w-64"}`
+            : `border-r ${collapsed ? "w-[72px]" : "w-64"}`
         }`}
       >
         <div className={`flex h-16 items-center ${collapsed ? "justify-center" : "justify-between px-5"}`}>
