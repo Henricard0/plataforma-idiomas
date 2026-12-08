@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
 import { PageSkeleton } from "@/components/ui";
 import { AppPreviewBar, AppSidebar, SidebarFallback } from "./app-frame";
+import { MainFrame } from "./main-frame";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -14,10 +15,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <Suspense fallback={null}>
           <AppPreviewBar />
         </Suspense>
-        {/* Páginas de curso (imersão) ocupam a tela toda, sem as margens da plataforma. */}
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 md:py-10 has-[.sp-immersive]:max-w-none has-[.sp-immersive]:p-0">
-          <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
-        </div>
+        <Suspense
+          fallback={
+            <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 md:py-10">
+              <PageSkeleton />
+            </div>
+          }
+        >
+          <MainFrame>
+            <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
+          </MainFrame>
+        </Suspense>
       </main>
     </div>
   );
