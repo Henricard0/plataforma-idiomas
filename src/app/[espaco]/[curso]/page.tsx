@@ -9,7 +9,7 @@ import { formatPrice } from "@/lib/format";
 import { CourseImmersive } from "@/components/space/course-immersive";
 
 /**
- * Curso dentro do espaço do professor: trilhar.com.br/{espaço}/{curso}.
+ * Curso dentro do espaço do professor: trilhar.social.br/{espaço}/{curso}.
  * Visitante vê a mesma página de curso em imersão (identidade do professor); quem já entrou
  * vai para /cursos/{curso}, que é igual, mas com compra e episódios liberados.
  */

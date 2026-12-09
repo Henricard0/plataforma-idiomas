@@ -5,7 +5,7 @@ import { getPublicSpace } from "@/lib/space-data";
 import { logoUrl, RESERVED_SLUGS, SLUG_PATTERN } from "@/lib/spaces";
 import { SpaceView } from "@/components/space/space-view";
 
-/** Página pública de um espaço: trilhar.com.br/{endereço}. */
+/** Página pública de um espaço: trilhar.social.br/{endereço}. */
 export default function SpacePage(props: PageProps<"/[espaco]">) {
   return (
     <Suspense fallback={<div className="min-h-screen bg-white" />}>

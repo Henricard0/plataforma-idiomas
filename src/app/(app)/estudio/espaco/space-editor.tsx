@@ -26,6 +26,7 @@ import {
 import { SpaceView } from "@/components/space/space-view";
 import { CheckIcon, CloseIcon, PlusIcon } from "@/components/icons";
 import { saveSpace } from "./actions";
+import { APP_DOMAIN } from "@/lib/config";
 
 const MAX_LOGO = 2 * 1024 * 1024;
 /** Largura em que a prévia "Computador" é desenhada antes de ser reduzida para caber na tela. */
@@ -154,7 +155,7 @@ export function SpaceEditor({
               Endereço da página
             </label>
             <div className="flex items-center rounded-lg border border-line bg-surface focus-within:outline-2 focus-within:outline-accent-fg">
-              <span className="pl-3 text-sm text-muted">trilhar.com.br/</span>
+              <span className="pl-3 text-sm text-muted">{APP_DOMAIN}/</span>
               <input
                 id="sp-slug"
                 className="h-10 min-w-0 flex-1 bg-transparent pr-3 text-sm text-ink outline-none"
@@ -623,7 +624,7 @@ function Preview({
           <i className="h-2.5 w-2.5 rounded-full bg-line" />
           <i className="h-2.5 w-2.5 rounded-full bg-line" />
         </span>
-        <span className="ml-2 flex-1 truncate rounded-md bg-paper px-3 py-1">trilhar.com.br/{address || "…"}</span>
+        <span className="ml-2 flex-1 truncate rounded-md bg-paper px-3 py-1">{APP_DOMAIN}/{address || "…"}</span>
       </div>
       <div ref={outerRef} className="h-[72vh] overflow-y-auto overflow-x-hidden">
         <div className="mx-auto" style={{ width: width * scale, height: height * scale }}>
